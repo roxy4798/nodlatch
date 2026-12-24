@@ -1,0 +1,48 @@
+{
+  "name": "nodlatch",
+  "version": "0.2.1",
+  "description": "Exact-consent latch for agent actions: one exact yes, signed receipt, signed stop list. Sample demo, no real money.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Nexo",
+  "homepage": "https://nodlatch.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roxy4798/nodlatch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/roxy4798/nodlatch/issues"
+  },
+  "keywords": [
+    "agent",
+    "consent",
+    "mcp",
+    "webmcp",
+    "signed-receipt",
+    "revocation"
+  ],
+  "types": "./nodlatch.d.ts",
+  "exports": {
+    ".": {
+      "types": "./nodlatch.d.ts",
+      "default": "./nodlatch.js"
+    }
+  },
+  "files": [
+    "nodlatch.js",
+    "adopt-trust-gate.js",
+    "trust-gate.js",
+    "safe-fetch.js",
+    "nodlatch.d.ts",
+    "nodlatch.schema.json",
+    "DEVELOPER.md",
+    "CHANGELOG.md",
+    "examples/guard-example.js",
+    "examples/second-sample-shop.js",
+    "examples/unknown-cookbook.js",
+    "examples/webmcp-fallback.js"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
