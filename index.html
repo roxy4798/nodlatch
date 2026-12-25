@@ -47,18 +47,18 @@
         <div class="hero-copy">
           <h1 id="console-title">Your agent wants to buy.<br>You say yes.</h1>
           <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
-          <p class="start-here">New here? You only need one thing: check the order, then approve once or deny. <span>Simulation · no real money, card, or account.</span> <a href="#guided-check">Or prove it in four guided steps</a>.</p>
+          <p class="start-here">Check the order. Approve once, or deny. <span>Simulation · no real money.</span> <a href="#guided-check">Prove it in four steps</a></p>
           <div class="live-demo" aria-label="Guided live attack and consent demo">
             <button type="button" class="button primary primary-cta" id="live-demo-start"><span class="cta-icon" aria-hidden="true">▶</span><span>Run 15-Second Live Attack &amp; Consent Demo</span></button>
             <span class="demo-pill" id="live-demo-pill" role="status">Ready · guided</span>
-            <p class="note" id="live-demo-status">Guided simulation: proposal first, your own Approve once click second, then local attack simulations. The demo never approves for you and never sends a changed or copycat order.</p>
+            <p class="note" id="live-demo-status">Proposal first. Your own Approve once second. Then two local attack simulations. The demo never approves for you.</p>
             <button type="button" class="button" id="live-demo-next" hidden>Continue demo</button>
           </div>
           <div class="focus-toggle role-tabs" role="group" aria-label="Choose your role">
             <button type="button" id="role-buyer" data-role="buyer" aria-pressed="true">1 · Buyer demo</button>
             <button type="button" id="role-security" data-role="security" aria-pressed="false">2 · Security tests</button>
             <button type="button" id="role-developer" data-role="developer" aria-pressed="false">3 · Developer</button>
-            <span id="focus-status" role="status">Buyer demo: sample order, proof steps, chat. Other tools tucked away.</span>
+            <span id="focus-status" role="status">Buyer demo first. Security and developer tools stay tucked away.</span>
           </div>
 <div id="try"><section class="panel panel-request" aria-labelledby="request-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Agent Proposes</h2><span class="example-badge write-badge">Example 1 of 2 · WRITE · sample order</span></header>
@@ -134,12 +134,12 @@
           <div class="latch-stage">
             <svg class="latch-logo hero-latch" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect class="bolt" x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg>
           </div>
-          <figcaption class="hero-status"><span class="latch-note">The latch waits for your yes.</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing has been sent yet.</span></figcaption>
+          <figcaption class="hero-status"><span class="latch-note">Exact yes required</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing has been sent yet.</span></figcaption>
         </figure><div class="latch-connector" aria-hidden="true"></div><section class="panel panel-decision" aria-labelledby="decision-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">02</span><h2 id="decision-title">Latch Gate · Approval</h2></header>
           <div class="decision-empty">
-            <p class="decision-empty-title">No request waiting</p>
-            <p>Your approval appears here before anything is sent.</p><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
+            <p class="decision-empty-title">Ready when you are</p>
+            <p>Review the order, then the exact approval appears here. Nothing is sent yet.</p><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
           </div>
           <article class="consent-card consumer-consent" id="shop-consent" hidden aria-labelledby="shop-consent-title" aria-describedby="shop-consent-note">
             <p class="panel-label">Before anything is sent</p>
@@ -157,13 +157,13 @@
               <button class="button quiet" id="shop-decide-later" type="button">Decide later</button>
             </div></details>
           </article>
-          <p class="latest-line"><strong id="latest-verdict">○ Latch shut</strong> <span id="latest-reason">Nothing is approved yet.</span></p>
+          <p class="latest-line" hidden><strong id="latest-verdict">○ Latch shut</strong> <span id="latest-reason">Nothing is approved yet.</span></p>
         </section><div class="latch-connector" aria-hidden="true"></div><section class="panel panel-evidence" aria-labelledby="evidence-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">03</span><h2 id="evidence-title">Signed Receipt</h2><span class="receipt-badge" id="receipt-badge" data-state="waiting">◇ Receipt appears after your yes</span></header>
           <article class="trip-result" id="shop-result" data-state="idle">
             
-            <h3 id="shop-result-title" tabindex="-1">○ Waiting for your decision</h3>
-            <p id="shop-result-body">After you decide, this card says plainly what happened.</p>
+            <h3 id="shop-result-title" tabindex="-1">○ Receipt not issued yet</h3>
+            <p id="shop-result-body">Your signed proof appears here after you approve or deny.</p>
             <ul class="tour-list" id="order-list" hidden></ul>
             <p class="receipt-line" id="shop-receipt-line" hidden></p>
             <details class="receipt-feedback" id="receipt-feedback" hidden><summary>Optional: was this yes right?</summary><div>
@@ -509,12 +509,12 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
       <div class="section-head">
         <div>
           <h2 id="ask-title">Chat with the Nodlatch guide</h2>
-          <p class="section-sub">Ask me anything. I remember this chat and check sample-agent permissions before anything happens.</p>
+          <p class="section-sub">Ask anything. I remember this chat and check permissions before anything happens.</p>
         </div>
       </div>
       <div class="chat" aria-label="Chat with the Nodlatch guide">
         <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Chat messages. Scroll to read earlier messages.">
-          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask me anything, or tap a suggestion below. I can chat, help you think, and check what each sample agent may do before anything happens.</p></div></div>
+          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask me anything, or tap a suggestion. I can chat, help you think, and check permissions first.</p></div></div>
         </div>
         <button type="button" id="chat-jump-latest" class="chat-jump-latest" hidden>↓ New message — jump to latest</button>
         <div class="samples" role="group" aria-label="Sample questions">

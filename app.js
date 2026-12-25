@@ -156,6 +156,8 @@ function renderAudit() {
 }
 
 function setVerdict(decision, reason) {
+  const line = document.querySelector(".latest-line");
+  if (line) line.hidden = false;
   const el = $("#latest-verdict");
   el.textContent = decision;
   document.querySelector(".panel-decision")?.setAttribute("data-verdict", decision.toLowerCase());
@@ -893,8 +895,9 @@ function resetShopUI() {
   gateBtn("#shop-receipt-line").hidden = true;
   gateBtn("#shop-actions").hidden = true;
   gateBtn("#receipt-feedback").hidden = true;
+  const latestLine = document.querySelector(".latest-line"); if (latestLine) latestLine.hidden = true;
   pausedShopRequest=false; gateBtn("#shop-resume").hidden=true;
-  setShopResult("idle", "○ Waiting for your decision", "After you decide, this card says plainly what happened.");
+  setShopResult("idle", "○ Receipt not issued yet", "Your signed proof appears here after you approve or deny.");
 }
 
 let sharedDeviceMode = new URLSearchParams(location.search).get("shared") === "1";

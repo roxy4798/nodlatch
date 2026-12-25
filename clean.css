@@ -1568,3 +1568,91 @@ code{font-family:var(--mono)}
 @media(forced-colors:active){
   .state-tools,.state-tools>summary::after,.cta-icon{border:1px solid ButtonText}
 }
+
+/* Screenshot hierarchy round: balanced columns, one status story,
+   premium whitespace. White/black/grey only; features stay, folds closed. */
+.hero{gap:44px;padding-top:52px;padding-bottom:44px}
+.hero-copy h1{font-size:clamp(50px,4.6vw,66px);line-height:1;max-width:11ch}
+.console-sub{font-size:19px;line-height:1.5;margin:20px 0 12px}
+.start-here{font-size:15.5px;line-height:1.55;margin-bottom:18px}
+.live-demo{padding:20px;margin:18px 0 16px;border-radius:22px}
+.live-demo .primary-cta{min-height:58px;padding:14px 20px;font-size:16px}
+.live-demo .note{font-size:14.5px;line-height:1.55;max-width:48ch}
+.role-tabs{gap:10px;margin-bottom:22px}
+.role-tabs button{min-height:48px;font-size:14.5px}
+.role-tabs span{font-size:13.5px}
+.panel-request{padding:26px}
+.panel-head{margin-bottom:18px}
+.preset-row{gap:12px}
+.preset,.preset-over{min-height:72px;padding:14px 16px;border-radius:16px}
+.preset strong{font-size:17px}
+.preset span{font-size:13.5px;margin-top:4px}
+.change-order>summary,.standing-rule>summary{min-height:48px;font-size:15px}
+.order-summary{padding:22px;margin-top:18px;align-items:end}
+.order-summary span{font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+#summary-total{font-size:58px;line-height:.95}
+#summary-left{font-size:36px;line-height:1}
+#summary-limit{font-size:15px;font-weight:750;margin-top:10px}
+.permission-sentence{font-size:17px;line-height:1.45;font-weight:700;margin:16px 2px 0}
+.trip-submit{min-height:58px;font-size:16px}
+.stage{display:grid;gap:0}
+.hero-product{min-height:168px;padding:26px 28px}
+.latch-stage,.hero-latch{width:96px;height:96px}
+.hero-status{gap:8px}
+.latch-note{font-size:11.5px;padding:6px 10px}
+.map-status{font-size:32px;padding:8px 16px}
+#map-caption{font-size:15px}
+.panel-decision,.panel-evidence{padding:24px 26px}
+.decision-empty{padding:4px 0 0}
+.decision-empty-title{font-size:25px;line-height:1.1}
+.decision-empty p{font-size:15.5px;line-height:1.55;max-width:42ch}
+.latest-line{margin:16px 0 0;padding-top:14px;border-top:1px solid #e5e5e5;font-size:15px;line-height:1.5}
+.latest-line[hidden]{display:none!important}
+#shop-result-title{font-size:22px;line-height:1.2;margin:14px 0 8px}
+#shop-result-body{font-size:15.5px;line-height:1.55;max-width:46ch}
+.decision-history,.state-tools{margin-top:16px}
+.trace-line{margin-top:16px;font-size:14.5px;font-weight:650}
+.plain-section,.ask{padding-top:48px}
+.guided-head{margin-bottom:20px}
+.guided-steps{gap:12px}
+.guided-steps li{grid-template-columns:36px minmax(0,1fr) 176px;padding:18px 20px;align-items:center}
+.guided-steps strong{font-size:17px}
+.guided-steps span{font-size:14.5px;line-height:1.5}
+.guided-steps button{width:176px;min-height:50px;font-size:14.5px}
+.guided-summary{font-size:15px;line-height:1.55}
+.ask .chat{max-width:920px;border-radius:26px}
+.messages{padding:30px;gap:20px}
+.bubble{padding:16px 18px}
+.message .bubble p{font-size:16px;line-height:1.6}
+.samples{gap:10px;padding-top:18px}
+.samples button{min-height:48px;padding:11px 16px;font-size:14px}
+.chat-form textarea{min-height:58px;height:58px;font-size:16px;padding:16px}
+#chat-send{min-height:58px;font-size:16px}
+@media(max-width:1023px){
+  .hero{gap:24px;padding-top:40px}
+  .live-demo{order:3}.role-tabs{order:4}.start-here{order:2}
+  .stage{order:6}
+  .hero-product{min-height:0}
+}
+@media(max-width:640px){
+  .hero{padding-top:30px;padding-bottom:36px;gap:18px}
+  .hero-copy h1{font-size:clamp(42px,12vw,50px)}
+  .console-sub{font-size:17px}
+  .live-demo{padding:16px}
+  .live-demo .primary-cta{width:100%;justify-content:center}
+  .role-tabs button{flex:1 1 30%;min-height:46px;padding-inline:6px}
+  .panel-request{padding:20px 16px}
+  .preset,.preset-over{min-height:66px;padding:12px 14px}
+  #summary-total{font-size:46px}#summary-left{font-size:30px}
+  .hero-product{padding:20px}
+  .latch-stage,.hero-latch{width:72px;height:72px}
+  .map-status{font-size:23px}
+  .panel-decision,.panel-evidence{padding:20px 16px}
+  .guided-steps li{grid-template-columns:32px minmax(0,1fr);padding:16px}
+  .guided-steps button{grid-column:2;width:100%;min-height:50px}
+  .messages{padding:20px 16px}
+  .samples{display:grid;grid-template-columns:1fr 1fr;padding:14px 16px 4px}
+  .samples button{min-height:50px}
+  .chat-form{margin-inline:16px}
+}
+@media(forced-colors:active){.latest-line{border-top:1px solid CanvasText}}
