@@ -1,9 +1,9 @@
-# Nodlatch — your agent can help. You set the limit.
+# Nodlatch — your agent shops. You approve.
 
 Live: https://nodlatch.vercel.app — guided demo: https://nodlatch.vercel.app/?demo=1
 (Compatibility alias: https://agent-trust-registry.vercel.app)
 
-Your agent wants to buy groceries for you.
+See the exact order. Nothing is bought until you say yes.
 The latch waits for your yes. Nodlatch shows you the exact item, total, and your limit first, and the latch opens only on your yes.
 You say yes to that one order, or no.
 If you say yes, you get a signed receipt.

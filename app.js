@@ -611,13 +611,13 @@ async function gateCall(manifest, label, options = {}) {
   } catch (error) {
     renderRevocationFreshness({
       scope: options.onResult ? "both" : "gate",
-      status: `Could not check it — ${error.message}. Harbor was not contacted and your approval was not used.`,
+      status: "Could not check it safely. Harbor was not contacted and your approval was not used. Try the same check again.",
       stateName: "unavailable"
     });
     setRetry(() => gateCall(manifest, label, options));
     setMap("denied", "Refused. The signed stop list could not be checked, so nothing was sent.");
-    gateRender(`${label}: REFUSED. The signed stop list could not be checked (${error.message}). Your approval was not used; you can try the same check again.`);
-    return finish({ ok: false, decision: "denied", reason: `The signed stop list could not be checked (${error.message}), so nothing was sent. Your approval was not used.` });
+    gateRender(`${label}: REFUSED. The signed block list could not be checked safely. Your approval was not used; you can try the same check again.`);
+    return finish({ ok: false, decision: "denied", reason: "The signed block list could not be checked safely, so nothing was sent. Your approval was not used." });
   }
   renderRevocationFreshness({
     scope: options.onResult ? "both" : "gate",
@@ -684,7 +684,7 @@ gateBtn("#gate-request").addEventListener("click", async event => {
       gateBtn("#consent-title").focus({ preventScroll: true });
     } catch (error) {
       setMap("denied", "Refused. The exact question could not be prepared, so nothing was sent.");
-      gateRender(`The question could not be prepared: ${error.message}. Nothing was sent; try step 1 again.`);
+      gateRender("The question could not be prepared safely. Nothing was sent; try step 1 again.");
     }
   });
 });
@@ -1252,7 +1252,7 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
       shopManifest = freshManifest;
     } catch (error) {
       if (gate.approval === null) return;
-      setShopResult("denied", "✕ Blocked — shop request could not be rechecked", `The shop's published request could not be verified again after your yes (${error.message}), so nothing was sent.`);
+      setShopResult("denied", "✕ Blocked — shop request could not be rechecked", "The shop's published request could not be verified again after your yes, so nothing was sent. Review the exact order again.");
       gate.approval = null; resetShopUI(); return;
     }
     const provider = async () => {
@@ -1272,7 +1272,7 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
       if (!data?.result) throw new Error("sample shop answer missing");
       return `${data.result} — ${shopArgs.quantity} × ${shopArgs.item}, total ${money(shopArgs.totalCents)}, limit ${money(shopArgs.limitCents)}`;
     };
-    try{shopRevocation=await fetchRevocationList(`${SHOP_ORIGIN}/shop-revocations.json`,(url,init)=>fetchWithTimeout(url,init),confirmAction);}catch(error){setShopResult("denied","Refused — nothing was sent",`Stop list unavailable before execution: ${error.message}`);return;}
+    try{shopRevocation=await fetchRevocationList(`${SHOP_ORIGIN}/shop-revocations.json`,(url,init)=>fetchWithTimeout(url,init),confirmAction);}catch(error){setShopResult("denied","Refused — nothing was sent","The signed block list could not be checked before sending, so nothing was sent. Try the same step again.");return;}
     const result = await executeThroughGate(gate, shopManifest, SHOP_CAP, provider, {
       effect: "write", publisherTrust: shopTrust, requirePublisherProof: true,
       expectedPublisherFingerprint: SHOP_PUBLISHER_PIN.keyFingerprint,
@@ -1579,7 +1579,7 @@ gateBtn("#gate-import-receipt")?.addEventListener("change", async event => {
       ? `Imported receipt VALID for ${r.id}. The file was not changed. Receipt key fingerprint ${r.keyFingerprint}. ${r.plainMeaning}`
       : `Imported receipt REJECTED: ${r.why}`;
   } catch (error) {
-    gateBtn("#gate-proof-status").textContent = `Imported receipt REJECTED: ${error.message}`;
+    gateBtn("#gate-proof-status").textContent = "Imported receipt rejected: the file could not be verified as an unchanged signed receipt.";
   } finally { event.currentTarget.value = ""; }
 });
 async function copyPin(label, fingerprint) {
@@ -1627,7 +1627,7 @@ gateBtn("#import-stop-memory")?.addEventListener("change", async event => {
       ? `Stop-list memory imported: ${r.applied.length} floor(s) raised, ${r.skipped.length} skipped. ${r.why}.`
       : `Stop-list memory REJECTED: ${r.why}`;
   } catch (error) {
-    gateBtn("#stop-memory-status").textContent = `Stop-list memory REJECTED: ${error.message}`;
+    gateBtn("#stop-memory-status").textContent = "Block-list memory rejected: the file was not a valid signed block-list memory export.";
   } finally { event.currentTarget.value = ""; refreshStopMemoryReminder(); }
 });
 const proofExpiry = expiryStatus("2027-03-01T00:00:00Z");
