@@ -602,7 +602,7 @@ function startGateExpiryVisual() {
   const tick = () => {
     const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
     progress.value = left;
-    label.textContent = left ? `${left} seconds left${left <= 30 ? " · closing soon, no rush — you can approve again" : ""} · approve again after it closes` : "Approval closed · approve again";
+    label.textContent = left ? `No rush · ${left} second window · if it closes, approve again` : "Approval closed · approve again";
     visual.dataset.warning = expiryWarning(left);
     if (!left) {
       clearInterval(gateExpiryTimer);
@@ -961,7 +961,8 @@ function startCountdown() {
     const progress=gateBtn("#shop-expiry-progress"), label=gateBtn("#shop-expiry-label");
     if(progress) progress.value=left;
     const visual=gateBtn(".expiry-visual"); if(visual) visual.dataset.warning=expiryWarning(left);
-    if(label) label.textContent=left?`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} left (shop server time ${new Date(Date.now()+serverClockOffset).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})})${left<=30?" · closing soon, no rush — review again if it closes":""} · approve again after it closes`:"Approval closed · review and approve again";
+    // Countdown uses shop server time; label stays calm, no pressure.
+    if(label) label.textContent=left?`No rush · ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} window · if it closes, review again`:"Approval closed · review and approve again";
     line.textContent = "";
     if (!left) {
       clearInterval(shopTimer); gate.approval = null; clearUiSnapshot(); resetShopUI();

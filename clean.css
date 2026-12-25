@@ -1397,3 +1397,65 @@ body[data-focus="simple"] #how,body[data-focus="simple"] #agent-view,body[data-f
   .samples button{white-space:normal;text-align:center}
 }
 @media(forced-colors:active){.focus-toggle button{border:1px solid ButtonText}.focus-toggle button[aria-pressed="true"]{forced-color-adjust:none}}
+
+/* Role-tab UI round (Bos critique): buyer first, security/developer on
+   demand. White/black only, no feature removed. */
+body[data-role="buyer"] #how,body[data-role="buyer"] #agent-view,body[data-role="buyer"] #more{display:none}
+body[data-role="security"] #agent-view{display:none}
+body[data-role="developer"] #guided-check{display:none}
+.role-tabs{margin-bottom:20px}
+.role-tabs button{flex:1 1 150px}
+.role-tabs span{flex:1 1 100%}
+.example-badge{margin-left:auto;padding:5px 10px;border:2px solid #0a0a0a;border-radius:999px;font-size:11px;font-weight:850;letter-spacing:.04em;white-space:nowrap}
+.write-badge{background:#0a0a0a;color:#fff}
+.example-separator{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 18px;padding:14px 18px;border:3px double #0a0a0a;border-radius:18px;background:#fafafa;font-size:14px}
+.example-separator strong{padding:4px 10px;border:2px dashed #0a0a0a;border-radius:999px;background:#fff;letter-spacing:.05em}
+/* Catalog: compact internal scroll so 02/03 never get pushed away. */
+.catalog-grid{max-height:238px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a3a3a3 transparent}
+.catalog-item{min-height:54px;padding:8px 10px}
+.catalog-tools{gap:8px}
+/* Desktop split-screen: proposal left, latch+approval+proof sticky right. */
+@media(min-width:1024px){
+  .stage{top:84px;max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:24px}
+  .latch-stage,.hero-latch{width:96px;height:96px}
+  .map-status{font-size:30px;line-height:1.08}
+  .hero-product{padding:30px}
+}
+.hero-status{display:grid;justify-items:start;gap:9px}
+.latch-note{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.hero-product[data-state="idle"] .latch-stage{outline:3px solid #fff;outline-offset:3px}
+.hero-product[data-state="requested"] .latch-stage{outline:3px dashed #fff;outline-offset:3px}
+.hero-product[data-state="allowed"] .latch-stage{outline:4px solid #fff;outline-offset:3px}
+.hero-product[data-state="denied"] .latch-stage{outline:5px double #fff;outline-offset:3px}
+.hero-product[data-state="unknown"] .latch-stage{outline:4px dotted #fff;outline-offset:3px}
+/* Approval: decision first, secondary choices clearly below and quieter. */
+.consent-actions{margin-top:20px}
+.more-options{margin-top:16px;padding-top:12px;border-top:1px dashed #d4d4d4}
+.more-options summary{color:#525252;font-size:14px}
+.consent-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.consent-choices .button{min-height:44px;font-size:14px}
+.expiry-visual{opacity:.92}
+/* Crypto controls: normal proof vs deliberate damage, visually separated. */
+.crypto-groups{display:grid;gap:14px;margin-top:16px}
+.crypto-group{border:1.5px solid #0a0a0a;border-radius:18px;padding:16px}
+.crypto-group h4{margin:0 0 12px;font-size:15px}
+.crypto-attack{border:2px dashed #737373;border-radius:18px;padding:4px 16px 14px;background:#fafafa}
+.crypto-attack summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+@media(max-width:1023px){
+  .role-tabs{order:4;margin:0}
+  .latch-stage,.hero-latch{width:76px;height:76px}
+  .map-status{font-size:24px}
+}
+@media(max-width:640px){
+  .role-tabs button{flex:1 1 30%;padding-inline:8px;font-size:13px}
+  .example-badge{margin-left:0;white-space:normal}
+  .panel-head{flex-wrap:wrap}
+  .catalog-grid{max-height:252px;grid-template-columns:repeat(2,1fr)}
+  .latch-stage,.hero-latch{width:68px;height:68px}
+  .map-status{font-size:21px}
+  .crypto-group{padding:14px}
+}
+@media(forced-colors:active){
+  .example-badge,.example-separator,.crypto-group,.crypto-attack{border:1px solid CanvasText}
+  .hero-product .latch-stage{outline-color:CanvasText}
+}
