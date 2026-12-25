@@ -198,6 +198,12 @@ export function describeByokEndpoint(router = {}) {
 }
 
 let memoryByokConfig = null;
+// On a shared-origin host (*.github.io) sessionStorage is readable by
+// other projects on the same origin, so tab storage of a key is refused
+// there; memory-only remains available.
+export function isSharedOriginHost(hostname = globalThis.location?.hostname || "") {
+  return /(^|\.)github\.io$/i.test(String(hostname));
+}
 function byokStorage(storage, required = false) {
   const store = storage || globalThis.sessionStorage;
   if (!store || typeof store.getItem !== "function" || typeof store.setItem !== "function") {
@@ -218,12 +224,13 @@ function clearStoredByokConfig(storage) {
 export function saveByokConfig(router, storage) {
   const config = validateRouterConfig(router); // validate before anything is stored
   if (!config.apiKey) throw new Error("No key supplied; nothing was stored.");
-  if (config.storageMode === "tab") {
+  if (config.storageMode === "tab" && !isSharedOriginHost()) {
     const store = byokStorage(storage, true);
     store.setItem(BYOK_CONFIG_STORAGE, JSON.stringify(config));
     store.removeItem(BYOK_KEY_STORAGE);store.removeItem(BYOK_ROUTER_STORAGE);store.removeItem(BYOK_MODEL_STORAGE);
     memoryByokConfig = null;
   } else {
+    if (config.storageMode === "tab") config.storageMode = "memory"; // shared-origin host
     // Memory-only is the default: remove any older tab copy so a reload
     // cannot resurrect a key the visitor did not opt to keep in the tab.
     clearStoredByokConfig(storage);
@@ -243,6 +250,7 @@ export function clearByokConfig(storage) {
 // that opt-in are cleared. Invalid stored config fails closed.
 export function loadByokConfig(storage, defaults = {}) {
   if (memoryByokConfig) return validateRouterConfig(memoryByokConfig);
+  if (isSharedOriginHost()) { clearStoredByokConfig(storage); return null; }
   const store = byokStorage(storage);
   if (!store) return null;
   const raw = store.getItem(BYOK_CONFIG_STORAGE) || "";

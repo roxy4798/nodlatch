@@ -30,6 +30,10 @@ if (window.top !== window.self) {
   throw new Error("Nodlatch refuses to run framed.");
 }
 
+// Sever window.opener: a site that opened this page as a popup must not
+// keep a handle that can navigate the consent page away mid-approval.
+try { window.opener = null; } catch { /* already severed */ }
+
 const state = createRegistryState();
 let network = null;
 let networkManifest = null;
@@ -800,10 +804,15 @@ function resetShopUI() {
 }
 
 let sharedDeviceMode = new URLSearchParams(location.search).get("shared") === "1";
+// Shared-origin host (e.g. *.github.io): every project under the same
+// user site shares one origin, so localStorage/BroadcastChannel here are
+// readable by other projects on that origin. Decision pattern and the
+// standing rule therefore stay in page memory only on such hosts.
+const sharedOriginHost = /(^|\.)github\.io$/i.test(location.hostname);
 const localStore = safeStorage(window.localStorage);
 const sessionStore = safeStorage(window.sessionStorage);
-if (sharedDeviceMode) { localStore.removeItem("nodlatch-pattern-v1"); localStore.removeItem("nodlatch-rule-v1"); sessionStore.removeItem("nodlatch-decisions"); sessionStore.removeItem(UI_SNAPSHOT_KEY); sessionStore.removeItem("nodlatch-snapshot-extend-v1"); }
-const storedPattern = parseStoredJson(localStore.getItem("nodlatch-pattern-v1") || sessionStore.getItem("nodlatch-decisions") || "[]", []);
+if (sharedDeviceMode || sharedOriginHost) { localStore.removeItem("nodlatch-pattern-v1"); localStore.removeItem("nodlatch-rule-v1"); sessionStore.removeItem("nodlatch-decisions"); if (sharedDeviceMode) { sessionStore.removeItem(UI_SNAPSHOT_KEY); sessionStore.removeItem("nodlatch-snapshot-extend-v1"); } }
+const storedPattern = sharedOriginHost ? { value: [], corrupt: false } : parseStoredJson(localStore.getItem("nodlatch-pattern-v1") || sessionStore.getItem("nodlatch-decisions") || "[]", []);
 const decisionHistory = sharedDeviceMode ? [] : (Array.isArray(storedPattern.value) ? storedPattern.value : []);
 let pausedShopRequest = false;
 let lastUiPhase = null;
@@ -815,7 +824,7 @@ let sharedClearTimer = null;
 const consumedReferences = new Set();
 const tabId = makeReference();
 let stateChannel = null;
-try { stateChannel = "BroadcastChannel" in window ? new BroadcastChannel("nodlatch-state-v1") : null; } catch { stateChannel = null; }
+try { stateChannel = "BroadcastChannel" in window ? new BroadcastChannel(`nodlatch-state-v1:${location.pathname}`) : null; } catch { stateChannel = null; }
 function broadcastState(kind) {
   try { stateChannel?.postMessage({ kind, tabId, at: Date.now() }); } catch { /* storage event remains the fallback */ }
 }
@@ -824,7 +833,7 @@ function storageFallbackNotice() {
   if (storedPattern.corrupt) showStateNotice("Saved local pattern was damaged, so Nodlatch ignored it and started with a clean pattern. Nothing was approved or sent.", "storage");
   else if (reason) showStateNotice(`${storageHealthLabel(reason)} Export a file, copy the code, or copy the move link now under Move or recover this context, before closing this tab. Nothing was approved or sent.`, "storage", true); const st=gateBtn("#state-tools"); if(st) st.open=true;
 }
-function saveDecisionHistory(){ if(sharedDeviceMode){ localStore.removeItem("nodlatch-pattern-v1"); sessionStore.removeItem("nodlatch-decisions"); } else if(decisionHistory.length) localStore.setItem("nodlatch-pattern-v1", JSON.stringify(decisionHistory.slice(-30))); else localStore.removeItem("nodlatch-pattern-v1"); renderDecisionHistory(); broadcastState("pattern"); }
+function saveDecisionHistory(){ if(sharedDeviceMode || sharedOriginHost){ localStore.removeItem("nodlatch-pattern-v1"); sessionStore.removeItem("nodlatch-decisions"); } else if(decisionHistory.length) localStore.setItem("nodlatch-pattern-v1", JSON.stringify(decisionHistory.slice(-30))); else localStore.removeItem("nodlatch-pattern-v1"); renderDecisionHistory(); broadcastState("pattern"); }
 function saveUiSnapshot(phase, result = null) {
   lastUiPhase = phase;
   if (sharedDeviceMode || !shopArgs) return;
@@ -833,7 +842,7 @@ function saveUiSnapshot(phase, result = null) {
 }
 function clearUiSnapshot() { lastUiPhase = null; sessionStore.removeItem(UI_SNAPSHOT_KEY); }
 function setSnapshotExtendOptIn(on) { snapshotExtendOptIn = !!on && !sharedDeviceMode; if (snapshotExtendOptIn) sessionStore.setItem("nodlatch-snapshot-extend-v1", "1"); else sessionStore.removeItem("nodlatch-snapshot-extend-v1"); if (lastUiPhase && shopArgs) saveUiSnapshot(lastUiPhase); return snapshotExtendOptIn; }
-function renderPatternSummary(){ const el=gateBtn("#pattern-summary"); if(!el) return; const c=k=>decisionHistory.filter(e=>e.kind===k).length; const last=[...decisionHistory].reverse().find(e=>e.kind==="Approved"); el.textContent=sharedDeviceMode?`Shared-device mode on: ${decisionHistory.length} decision${decisionHistory.length===1?"":"s"} in page memory only. Nothing is saved to local pattern storage.`:decisionHistory.length?`Only in this browser: ${c("Approved")} approved · ${c("Denied")+c("Refused")} stopped · ${decisionHistory.filter(e=>/Changed|Reduced|Decide/.test(e.kind)).length} changed or paused${last?` · last yes ${last.quantity} × ${last.item} ${money(last.totalCents)}`:""}. Reset any time.`:"Stored only in this browser. No pattern yet. Reset any time in the standing-rule panel."; }
+function renderPatternSummary(){ const el=gateBtn("#pattern-summary"); if(!el) return; const c=k=>decisionHistory.filter(e=>e.kind===k).length; const last=[...decisionHistory].reverse().find(e=>e.kind==="Approved"); el.textContent=sharedOriginHost?`Shared-origin host: decision pattern stays in page memory only (${decisionHistory.length} this visit), because other projects on this origin could read browser storage.`:sharedDeviceMode?`Shared-device mode on: ${decisionHistory.length} decision${decisionHistory.length===1?"":"s"} in page memory only. Nothing is saved to local pattern storage.`:decisionHistory.length?`Only in this browser: ${c("Approved")} approved · ${c("Denied")+c("Refused")} stopped · ${decisionHistory.filter(e=>/Changed|Reduced|Decide/.test(e.kind)).length} changed or paused${last?` · last yes ${last.quantity} × ${last.item} ${money(last.totalCents)}`:""}. Reset any time.`:"Stored only in this browser. No pattern yet. Reset any time in the standing-rule panel."; }
 function renderDecisionHistory(){
   const list=gateBtn("#decision-history-list"); if(!list) return;
   renderPatternSummary(); list.innerHTML=decisionHistory.length?decisionHistory.slice().reverse().map(e=>`<li><strong>${esc(e.kind)}</strong><span>${esc(e.order)} · ${esc(e.total)}</span><small>${esc(e.at)}${e.note?` · ${esc(e.note)}`:""}</small></li>`).join(""):"<li>No decision yet.</li>";
@@ -844,21 +853,21 @@ function addDecision(kind,args,note=""){
   saveDecisionHistory();
 }
 function standingRule(){
-  if(sharedDeviceMode) return null;
+  if(sharedDeviceMode || sharedOriginHost) return null;
   const enabled=gateBtn("#rule-enabled")?.checked;
   if(!enabled) return null;
   const saved=parseStoredJson(localStore.getItem("nodlatch-rule-v1")||"null",null).value;
   if(saved?.expiresAt && Date.now()>saved.expiresAt){ gateBtn("#rule-enabled").checked=false; localStore.removeItem("nodlatch-rule-v1"); return null; }
   return {category:gateBtn("#rule-category").value,shop:gateBtn("#rule-shop").value,dailyCapCents:Number(gateBtn("#rule-daily-cap").value),expiryDays:Number(gateBtn("#rule-expiry").value),expiresAt:saved?.expiresAt||0};
 }
-function restoreStandingRule(){ const sharedToggle=gateBtn("#shared-device-mode"); if(sharedToggle) sharedToggle.checked=sharedDeviceMode; gateBtn("#rule-enabled").disabled=sharedDeviceMode; if(sharedDeviceMode){ localStore.removeItem("nodlatch-rule-v1"); return; } const parsed=parseStoredJson(localStore.getItem("nodlatch-rule-v1")||"null",null); const r=parsed.value; if(parsed.corrupt){ localStore.removeItem("nodlatch-rule-v1"); showStateNotice("Saved standing rule was damaged, so it was ignored. Every order gets the full review.", "storage"); return; } if(!r||Date.now()>r.expiresAt){localStore.removeItem("nodlatch-rule-v1");gateBtn("#rule-enabled").checked=false;return;} gateBtn("#rule-enabled").checked=true; gateBtn("#rule-category").value=r.category; gateBtn("#rule-shop").value=r.shop; gateBtn("#rule-daily-cap").value=String(r.dailyCapCents); gateBtn("#rule-expiry").value=String(r.expiryDays); }
+function restoreStandingRule(){ const sharedToggle=gateBtn("#shared-device-mode"); if(sharedToggle) sharedToggle.checked=sharedDeviceMode; gateBtn("#rule-enabled").disabled=sharedDeviceMode || sharedOriginHost; if(sharedDeviceMode || sharedOriginHost){ localStore.removeItem("nodlatch-rule-v1"); gateBtn("#rule-enabled").checked=false; return; } const parsed=parseStoredJson(localStore.getItem("nodlatch-rule-v1")||"null",null); const r=parsed.value; if(parsed.corrupt){ localStore.removeItem("nodlatch-rule-v1"); showStateNotice("Saved standing rule was damaged, so it was ignored. Every order gets the full review.", "storage"); return; } if(!r||Date.now()>r.expiresAt){localStore.removeItem("nodlatch-rule-v1");gateBtn("#rule-enabled").checked=false;return;} gateBtn("#rule-enabled").checked=true; gateBtn("#rule-category").value=r.category; gateBtn("#rule-shop").value=r.shop; gateBtn("#rule-daily-cap").value=String(r.dailyCapCents); gateBtn("#rule-expiry").value=String(r.expiryDays); }
 function approvedTodayCents(){ const today=new Date().toISOString().slice(0,10); return decisionHistory.filter(e=>e.kind==="Approved"&&(!e.day||e.day===today)).reduce((sum,e)=>sum+(e.totalCents||0),0); }
 function updateRuleStatus(){
   const rule=standingRule(); const el=gateBtn("#rule-status"); if(!el) return;
-  el.textContent=sharedDeviceMode?"Shared-device mode on: standing rule disabled and no local decision pattern is saved. Every order gets the full review.":rule?`On: ${rule.category}, ${rule.shop}, daily cap ${money(rule.dailyCapCents)} (${money(approvedTodayCents())} approved today in this browser), expires in ${rule.expiryDays} day${rule.expiryDays===1?"":"s"}. Familiar repeats are shorter to review. Nothing auto-approves.`:"Off. Every order gets the full review.";
+  el.textContent=sharedOriginHost?"Shared-origin host: standing rule disabled and no local decision pattern is saved, because other projects on this origin could read browser storage. Every order gets the full review.":sharedDeviceMode?"Shared-device mode on: standing rule disabled and no local decision pattern is saved. Every order gets the full review.":rule?`On: ${rule.category}, ${rule.shop}, daily cap ${money(rule.dailyCapCents)} (${money(approvedTodayCents())} approved today in this browser), expires in ${rule.expiryDays} day${rule.expiryDays===1?"":"s"}. Familiar repeats are shorter to review. Nothing auto-approves.`:"Off. Every order gets the full review.";
 }
 for(const id of ["#rule-enabled","#rule-category","#rule-shop","#rule-daily-cap","#rule-expiry"]) gateBtn(id)?.addEventListener("change",()=>{
-  if(sharedDeviceMode){ gateBtn("#rule-enabled").checked=false; try{localStore.removeItem("nodlatch-rule-v1");}catch{} updateRuleStatus(); return; }
+  if(sharedDeviceMode || sharedOriginHost){ gateBtn("#rule-enabled").checked=false; try{localStore.removeItem("nodlatch-rule-v1");}catch{} updateRuleStatus(); return; }
   if(gateBtn("#rule-enabled").checked){ const days=Number(gateBtn("#rule-expiry").value); localStore.setItem("nodlatch-rule-v1",JSON.stringify({category:gateBtn("#rule-category").value,shop:gateBtn("#rule-shop").value,dailyCapCents:Number(gateBtn("#rule-daily-cap").value),expiryDays:days,expiresAt:Date.now()+days*86400000})); }
   else localStore.removeItem("nodlatch-rule-v1");
   updateRuleStatus(); broadcastState("rule");
@@ -1276,7 +1285,7 @@ function restoreUiSnapshot() {
   }
 }
 window.addEventListener("storage", event => {
-  if (sharedDeviceMode) return;
+  if (sharedDeviceMode || sharedOriginHost) return;
   if (event.key === "nodlatch-pattern-v1") {
     const parsed = parseStoredJson(event.newValue || "[]", []);
     decisionHistory.length = 0;
@@ -1291,7 +1300,7 @@ window.addEventListener("storage", event => {
   }
 });
 if (stateChannel) stateChannel.addEventListener("message", event => {
-  if (sharedDeviceMode || !event.data || event.data.tabId === tabId) return;
+  if (sharedDeviceMode || sharedOriginHost || !event.data || event.data.tabId === tabId) return;
   if (event.data.kind === "pattern") {
     const parsed = parseStoredJson(localStore.getItem("nodlatch-pattern-v1") || "[]", []);
     decisionHistory.length = 0;

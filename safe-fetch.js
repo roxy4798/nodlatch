@@ -31,6 +31,10 @@ export async function fetchWithRedirectConsent(fetchImpl, url, init = {}, option
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const response = await fetchImpl(current.href, {
       ...init,
+      // Consent-bound destinations never receive cookies or a referrer,
+      // whatever the caller passed.
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
       headers,
       method,
       body: method === "GET" || method === "HEAD" ? undefined : body,
