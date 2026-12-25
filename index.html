@@ -49,6 +49,12 @@
           <h1 id="console-title">Your agent wants to buy.<br>You say yes.</h1>
           <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
           <p class="start-here">New here? You only need one thing: check the order, then approve once or deny. <span>Simulation · no real money, card, or account.</span> <a href="#guided-check">Or prove it in four guided steps</a>.</p>
+          <div class="live-demo" aria-label="Guided live attack and consent demo">
+            <button type="button" class="button primary" id="live-demo-start">Run 15-Second Live Attack &amp; Consent Demo</button>
+            <span class="demo-pill" id="live-demo-pill" role="status">Ready · guided</span>
+            <p class="note" id="live-demo-status">Guided simulation: proposal first, your own Approve once click second, then local attack simulations. The demo never approves for you and never sends a changed or copycat order.</p>
+            <button type="button" class="button" id="live-demo-next" hidden>Continue demo</button>
+          </div>
           <div class="focus-toggle role-tabs" role="group" aria-label="Choose your role">
             <button type="button" id="role-buyer" data-role="buyer" aria-pressed="true">1 · Buyer demo</button>
             <button type="button" id="role-security" data-role="security" aria-pressed="false">2 · Security tests</button>
@@ -56,7 +62,7 @@
             <span id="focus-status" role="status">Buyer demo: sample order, proof steps, chat. Other tools tucked away.</span>
           </div>
 <div id="try"><section class="panel panel-request" aria-labelledby="request-title">
-          <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Your agent proposes</h2><span class="example-badge write-badge">Example 1 of 2 · WRITE · sample order</span></header>
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Agent Proposes</h2><span class="example-badge write-badge">Example 1 of 2 · WRITE · sample order</span></header>
           <form class="trip-form" id="shop-form" aria-describedby="shop-form-note">
             <div class="preset-row" role="group" aria-label="One-click sample orders">
               <button type="button" class="preset" data-item="oats" data-qty="2" data-limit="1000"><strong>2 oats</strong><span>$9 · limit $10</span></button>
@@ -131,7 +137,7 @@
           </div>
           <figcaption class="hero-status"><span class="latch-note">The latch waits for your yes.</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing has been sent yet.</span></figcaption>
         </figure><section class="panel panel-decision" aria-labelledby="decision-title">
-          <header class="panel-head"><span class="panel-index" aria-hidden="true">02</span><h2 id="decision-title">Approval</h2></header>
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">02</span><h2 id="decision-title">Latch Gate · Approval</h2></header>
           <div class="decision-empty">
             <p class="decision-empty-title">No request waiting</p>
             <p>Your approval appears here before anything is sent.</p><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
@@ -154,7 +160,7 @@
           </article>
           <p class="latest-line"><strong id="latest-verdict">○ Latch shut</strong> <span id="latest-reason">Nothing is approved yet.</span></p>
         </section><section class="panel panel-evidence" aria-labelledby="evidence-title">
-          <header class="panel-head"><span class="panel-index" aria-hidden="true">03</span><h2 id="evidence-title">Your proof</h2></header>
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">03</span><h2 id="evidence-title">Signed Receipt</h2><span class="receipt-badge" id="receipt-badge" data-state="waiting">◇ Receipt appears after your yes</span></header>
           <article class="trip-result" id="shop-result" data-state="idle">
             
             <h3 id="shop-result-title" tabindex="-1">○ Waiting for your decision</h3>
@@ -284,7 +290,28 @@ const call = await guardCapability({
 });
 if (call.ok) showReceipt(call.receipt);
 else showRefusal(call.code, call.reason, call.nextAction);</pre>
-      <pre id="agent-preview" class="agent-preview" tabindex="0" aria-label="Manifest preview">Loading manifest preview…</pre>
+      <div class="manifest-validator">
+        <h3>Verify any agent-manifest.json URL</h3>
+        <p class="note">Community utility, no backend: your browser fetches the public HTTPS manifest directly and reports Pass/Fail per rule. Private or metadata hosts are blocked before fetch. The other site must allow CORS, and this page CSP may block origins outside its allowlist on Vercel; that is reported as Fallback / Offline Mode, not as a manifest failure.</p>
+        <label>Public manifest URL<input id="manifest-validator-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" value="https://nodlatch.vercel.app/agent-manifest.json"></label>
+        <button class="button" id="manifest-validator-run" type="button">Verify manifest</button>
+        <p class="note" id="manifest-validator-status" role="status">◇ Fallback / Offline Mode — no external manifest checked yet.</p>
+        <ul class="validator-results" id="manifest-validator-results"></ul>
+      </div>
+      <p class="note hydration-status" id="agent-preview-status" data-state="fallback" role="status">◇ Fallback / Offline Mode — bundled manifest copy shown instantly; live refresh runs in the background.</p>
+      <pre id="agent-preview" class="agent-preview" tabindex="0" aria-label="Manifest preview">{
+  "name": "agent_trust_registry",
+  "front_man": "trust_registry",
+  "networks": 1,
+  "peer_policy": { "mode": "closed" },
+  "allowed_peers": [
+    "https://harbor-booking-agent.vercel.app",
+    "https://nodlatch.vercel.app"
+  ],
+  "mcp_endpoint": "https://nodlatch.vercel.app/api/mcp",
+  "full_manifest": "agent-manifest.json",
+  "hydration": "bundled fallback"
+}</pre>
     </details>
     <details id="more" class="more"><summary><span>Security tests: attack simulations, Harbor, checks and records</span></summary>
 <details class="activity"><summary>Activity</summary><ol id="activity" ><li class="none">Requests, approvals and refusals appear here.</li></ol></details>
@@ -328,7 +355,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
             <div><dt>Site key</dt><dd data-publisher="key">Checked on first request</dd></div>
             <div><dt>Honest limit</dt><dd data-publisher="scope">This ties the claim to the site key only. It does not verify a person or company.</dd></div>
           </dl>
-          <p class="digest">Published request code <code id="gate-digest">checking…</code></p>
+          <p class="digest">Published request code <code id="gate-digest">7d92e38f2d72a9f9…</code> <span class="hydration-status" id="gate-digest-status" data-state="fallback">◇ Fallback / Offline Mode — bundled Harbor request; live code verified after you start Harbor.</span></p>
           <details class="pin-tools"><summary>First visit? Check the site-key pin</summary>
             <p><strong>Plain words:</strong> a fingerprint is a site-key code. A digest is a file-change code. A stop list is a signed block list. First use is trust-on-first-use: this page remembers the sample site-key codes below, and a changed code stops the request. For a stronger check, get the code through another trusted channel, paste it here, and compare. A match proves the same domain key only, not a legal person or company.</p>
             <ol class="pin-steps"><li>Copy the Harbor or Corner Shop code from a channel you already trust.</li><li>Paste it below. Spaces do not matter.</li><li>Only a full match is safe to rely on.</li></ol>
@@ -383,7 +410,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
               <div><dt>Issuer domain</dt><dd data-rev="issuer">&mdash;</dd></div>
               <div><dt>Revoked entries</dt><dd data-rev="entries">&mdash;</dd></div>
             </dl><p class="revocation-note">The signed stop list is checked again before every answer. A stale, rolled-back, changed, or unreachable list stops the question.</p>
-            <p class="revocation-note" id="proof-expiry-reminder">Sample proof expiry status: checking days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027 and then fail closed until rotation.</p>
+            <p class="revocation-note" id="proof-expiry-reminder">◇ Fallback / Offline Mode — sample proof expiry is fixed in this bundle: rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027 and then fail closed until rotation.</p>
             <div class="receipt-actions"><button class="button" id="rotation-dry-run" type="button">Run local rotation dry run</button></div>
             <p class="note" id="rotation-dry-run-status" role="status">Dry run only. It creates a throwaway local key, signs a sample, checks tampering, and publishes nothing.</p>
             <details><summary>Key rotation runbook</summary><ol>
@@ -581,7 +608,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
     <p><a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./agent_trust_registry.network.json">agent_trust_registry.network.json</a> · <a href="./links.json">links.json</a> · <a href="#main">Back to top ↑</a></p>
   </footer>
 
-  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+  <dialog id="confirm-dialog" hidden aria-labelledby="confirm-title" aria-describedby="confirm-body">
     <form method="dialog">
       <p class="panel-label">Confirmation required</p>
       <h2 id="confirm-title">Run this action?</h2>

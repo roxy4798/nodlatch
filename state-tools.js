@@ -121,7 +121,7 @@ el.textContent="Asking the sample shop about this reference only. The order is n
 try{
 const res=await ctx.fetchWithTimeout(`${ctx.SHOP_ORIGIN}/api/shop-order?reference=${encodeURIComponent(ctx.shopReference)}`,{headers:{accept:"application/json"}});
 const data=await res.json().catch(()=>({}));
-const honesty=idempotencyHonesty({known:!!data.known,proofKnown:!!data.proofKnown}); el.textContent=(data.known?`Shop knows reference ${ctx.shopReference}: ${data.result||"already confirmed"}. Do not send it again.`:`Shop has no record of reference ${ctx.shopReference} in this sample instance. That alone is not proof nothing was placed; only start a fresh exact review after the shop confirms not placed.`)+" "+honesty.message; const h=ctx.gateBtn("#reconcile-honesty"); if(h) h.textContent=honesty.message;
+const honesty=idempotencyHonesty({known:!!data.known,proofKnown:!!data.proofKnown}); ctx.recordReconcile?.(data.known ? "placed" : "unknown", ctx.shopReference); el.textContent=(data.known?`Shop knows reference ${ctx.shopReference}: ${data.result||"already confirmed"}. Do not send it again.`:`Shop has no record of reference ${ctx.shopReference} in this sample instance. That alone is not proof nothing was placed; only start a fresh exact review after the shop confirms not placed.`)+" "+honesty.message; const h=ctx.gateBtn("#reconcile-honesty"); if(h) h.textContent=honesty.message;
 }catch{ el.textContent=`Could not reach the shop. Nothing was resent. Keep reference ${ctx.shopReference} and check again later.`; }
 });
 ctx.gateBtn("#reconcile-receipt-file")?.addEventListener("change",async event=>{
@@ -132,17 +132,17 @@ const verification=await ctx.verifyPortableReceipt(parsed);
 const receipt=parsed?.receipt||parsed;
 const summary=signedProofReconcileSummary({...verification,receipt},ctx.shopReference);
 el.textContent=summary.message;
-if(summary.placed){ ctx.lastReceipt=receipt; ctx.addDecision("Reconciled signed receipt",ctx.shopArgs,"Signed proof verified"); }
+if(summary.placed){ ctx.recordReconcile?.("placed", ctx.shopReference); ctx.lastReceipt=receipt; ctx.addDecision("Reconciled signed receipt",ctx.shopArgs,"Signed proof verified"); }
 }catch{ el.textContent="That file could not be read as a signed receipt. Nothing was resent."; }
 event.currentTarget.value="";
 });
 ctx.gateBtn("#reconcile-placed")?.addEventListener("click",()=>{
 ctx.gateBtn("#reconcile-status").textContent=`Recorded: shop confirmed placed for ${ctx.shopReference}. Keep the reference; do not send again.`;
-ctx.addDecision("Reconciled placed",ctx.shopArgs,"Shop confirmed"); ctx.clearUiSnapshot(); ctx.gateBtn("#reconcile-wizard").hidden=true;
+ctx.recordReconcile?.("placed", ctx.shopReference); ctx.addDecision("Reconciled placed",ctx.shopArgs,"Shop confirmed"); ctx.clearUiSnapshot(); ctx.gateBtn("#reconcile-wizard").hidden=true;
 });
 ctx.gateBtn("#reconcile-not-placed")?.addEventListener("click",()=>{
 ctx.gateBtn("#reconcile-status").textContent="Recorded: shop confirmed not placed. Start a brand new exact review; a new reference will be created.";
-ctx.addDecision("Reconciled not placed",ctx.shopArgs,"Fresh review allowed"); ctx.clearUiSnapshot(); ctx.shopReference=null; ctx.gateBtn("#reconcile-wizard").hidden=true; ctx.gateBtn("#shop-request")?.focus();
+ctx.recordReconcile?.("not-placed", ctx.shopReference); ctx.addDecision("Reconciled not placed",ctx.shopArgs,"Fresh review allowed"); ctx.clearUiSnapshot(); ctx.shopReference=null; ctx.gateBtn("#reconcile-wizard").hidden=true; ctx.gateBtn("#shop-request")?.focus();
 });
 let sharedWarnTimer=null; let sharedCountdownTimer=null; let sharedIdleStartedAt=0;
 function armSharedAutoClear(){
@@ -156,8 +156,9 @@ sharedWarnTimer=setTimeout(()=>{ if(!ctx.sharedDeviceMode) return; const w=share
 ctx.sharedClearTimer=setTimeout(()=>{ if(ctx.sharedDeviceMode) endSharedSession("Shared session auto-cleared after 5 minutes idle. Pattern, snapshot, approval and receipt were removed from this page."); },5*60*1000);
 }
 function endSharedSession(msg){
+ctx.broadcastState?.("end-shared-session");
 ctx.decisionHistory.length=0; ctx.gate.approval=null; ctx.setRetry(null); ctx.clearUiSnapshot(); ctx.pausedShopRequest=false;
-ctx.lastReceipt=null; ctx.shopReference=null; ctx.consumedReferences.clear();
+ctx.lastReceipt=null; ctx.shopReference=null; /* consumed references stay locked for anti-replay */
 try{ctx.localStore.removeItem("nodlatch-pattern-v1");ctx.localStore.removeItem("nodlatch-rule-v1");ctx.sessionStore.removeItem("nodlatch-decisions");ctx.sessionStore.removeItem(UI_SNAPSHOT_KEY);}catch{}
 ctx.resetShopUI(); ctx.renderDecisionHistory(); ctx.updateRuleStatus();
 const status=ctx.gateBtn("#shared-device-status"); if(status) status.textContent=msg;

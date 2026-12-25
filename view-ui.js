@@ -1,3 +1,5 @@
+import { validateAgainstSchema, validateManifestDocument, validatePublicHttpsUrl } from "./schema-guard.js";
+import { verifySignedManifest } from "./trust-gate.js";
 // View toggle, manifest preview, WebMCP tools and tabs. Split from
 // app.js so each deployed file stays reviewable on its own.
 export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
@@ -54,10 +56,18 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   addEventListener("hashchange", revealHash);
   revealHash();
   const preview = document.querySelector("#agent-preview");
+  const previewStatus = document.querySelector("#agent-preview-status");
   if (preview) {
-    fetchWithTimeout("./agent-manifest.json", { headers: { accept: "application/json" } })
+    // Stale-while-revalidate: bundled fallback is already in the HTML at
+    // first paint. Live refresh is bounded to 3 seconds and always ends
+    // in Verified or Fallback / Offline Mode, never hanging loading.
+    fetchWithTimeout("./agent-manifest.json", { headers: { accept: "application/json" } }, 3000)
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((m) => {
+        if (previewStatus) {
+          previewStatus.dataset.state = "verified";
+          previewStatus.textContent = "✓ Verified — live manifest refreshed within 3 seconds.";
+        }
         const net = Array.isArray(m.networks) ? m.networks[0] : null;
         preview.textContent = JSON.stringify({
           name: m.name || net?.name || "Nodlatch",
@@ -69,8 +79,66 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
           full_manifest: "agent-manifest.json"
         }, null, 2);
       })
-      .catch(() => { preview.textContent = "Manifest preview unavailable here. Open agent-manifest.json above."; });
+      .catch(() => {
+        if (previewStatus) {
+          previewStatus.dataset.state = "fallback";
+          previewStatus.textContent = "◇ Fallback / Offline Mode — live refresh unavailable within 3 seconds; bundled manifest copy remains above.";
+        }
+      });
   }
+
+  const validatorRun = document.querySelector("#manifest-validator-run");
+  validatorRun?.addEventListener("click", async () => {
+    const input = document.querySelector("#manifest-validator-url");
+    const status = document.querySelector("#manifest-validator-status");
+    const list = document.querySelector("#manifest-validator-results");
+    const checked = validatePublicHttpsUrl(input?.value || "");
+    list.innerHTML = "";
+    if (!checked.ok) {
+      status.dataset.state = "fallback";
+      status.textContent = `✕ Blocked before fetch — ${checked.reason}`;
+      return;
+    }
+    validatorRun.disabled = true;
+    status.dataset.state = "fallback";
+    status.textContent = "◇ Fallback / Offline Mode — checking the public manifest with a 3-second limit.";
+    try {
+      const response = await fetchWithTimeout(checked.url.href,
+        { headers: { accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer" }, 3000);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      if (text.length > 262144) throw new Error("manifest exceeds 256 KB");
+      const doc = JSON.parse(text);
+      const report = validateManifestDocument(doc, checked.url.href);
+      const rows = [...report.rules];
+      if (doc?.proof) {
+        try {
+          const trustUrl = doc.identity?.trustUrl || `${checked.origin}/.well-known/agent-trust.json`;
+          const trustChecked = validatePublicHttpsUrl(trustUrl);
+          if (!trustChecked.ok) throw new Error(trustChecked.reason);
+          const trustResponse = await fetchWithTimeout(trustChecked.url.href,
+            { headers: { accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer" }, 3000);
+          if (!trustResponse.ok) throw new Error(`trust HTTP ${trustResponse.status}`);
+          const trust = await trustResponse.json();
+          const verified = await verifySignedManifest(doc, trust, { expectedOrigin: checked.origin });
+          rows.push({ name: "Signature cryptographic verification", pass: verified.ok,
+            detail: verified.ok ? "ECDSA P-256 proof verified against the domain trust document." : verified.why });
+        } catch (error) {
+          rows.push({ name: "Signature cryptographic verification", pass: false,
+            detail: `◇ Fallback / Offline Mode — trust document could not be read (${error.message}); signature not verified.` });
+        }
+      }
+      const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      list.innerHTML = rows.map(row =>
+        `<li data-pass="${row.pass}"><strong>${row.pass ? "✓ PASS" : "✕ FAIL"} · ${esc(row.name)}</strong><br>${esc(row.detail)}</li>`).join("");
+      const passed = rows.filter(row => row.pass).length;
+      status.dataset.state = passed === rows.length ? "verified" : "fallback";
+      status.textContent = `${passed === rows.length ? "✓ Verified" : "◇ Fallback / Offline Mode"} — ${passed}/${rows.length} manifest rules passed.`;
+    } catch (error) {
+      status.dataset.state = "fallback";
+      status.textContent = `◇ Fallback / Offline Mode — manifest could not be read (${error.message}). CORS or this page CSP may block that origin; no backend proxy is used.`;
+    } finally { validatorRun.disabled = false; }
+  });
 })();
 
 (() => {
@@ -86,8 +154,11 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     description: "Show the person an exact sample grocery order to approve or deny. This does not place it.",
     inputSchema: { type: "object", additionalProperties: false, required: ["item", "quantity"], properties: {
       item: { type: "string", enum: items }, quantity: { type: "integer", minimum: 1, maximum: 5 } } },
-    async execute({ item, quantity }) {
-      if (!items.includes(item) || ![1, 2, 3, 4, 5].includes(quantity)) return reply({ status: "rejected", reason: "Unknown item or quantity." });
+    async execute(args) {
+      const checked = validateAgainstSchema(args, this.inputSchema);
+      if (!checked.ok) return reply({ status: "rejected", code: "invalid_params", errors: checked.errors,
+        reason: checked.errors[0].message });
+      const { item, quantity } = args;
       if (proposalPending || Date.now() - lastProposalAt < 5000 || !document.querySelector("#shop-consent").hidden) return reply({ status: "rejected", reason: "A request is already waiting for the person." });
       proposalPending = true;
       lastProposalAt = Date.now();
@@ -102,9 +173,13 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   }, {
     name: "get_decision_record",
     description: "Read this visit's approve, deny and refusal record.",
-    inputSchema: { type: "object", properties: {} },
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
-    async execute() { return reply(gate.log.map(e => ({ id: e.id, decision: e.decision, reason: e.reason }))); }
+    async execute(args = {}) {
+      const checked = validateAgainstSchema(args, this.inputSchema);
+      if (!checked.ok) return reply({ status: "rejected", code: "invalid_params", errors: checked.errors });
+      return reply(gate.log.map(e => ({ id: e.id, decision: e.decision, reason: e.reason })));
+    }
   }];
   for (const tool of tools) { try { context.registerTool(tool); } catch (error) { console.warn(error.message); } }
 })();

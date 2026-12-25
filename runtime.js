@@ -1,6 +1,7 @@
 import { ACTIONS } from "./site-actions.js";
 import { fetchWithRedirectConsent } from "./safe-fetch.js";
 import { FALSE_COMPLETION_CLAIM, sanitizeHistoryContent } from "./injection-guard.js";
+import { validatePublicHttpsUrl } from "./schema-guard.js";
 
 // Minimal Open Agentic Web browser runtime for this site.
 // It loads the published manifest + network JSON, validates references,
@@ -154,10 +155,9 @@ export function validateRouterConfig(router = {}) {
   const model = String(router.model ?? "").trim();
   const autoClear = BYOK_AUTO_CLEAR_POLICIES.includes(router.autoClear) ? router.autoClear : "after-call";
   const storageMode = BYOK_STORAGE_MODES.includes(router.storageMode) ? router.storageMode : "memory";
-  let url;
-  try { url = new URL(baseUrl); } catch { throw new Error("Router URL is invalid; nothing was sent."); }
-  if (url.protocol !== "https:") throw new Error("Router must use HTTPS; nothing was sent.");
-  if (url.username || url.password) throw new Error("Router URL must not contain credentials; nothing was sent.");
+  const checked = validatePublicHttpsUrl(baseUrl);
+  if (!checked.ok) throw new Error(checked.reason);
+  const url = checked.url;
   if (url.search || url.hash) throw new Error("Router URL must not contain a query or fragment; nothing was sent.");
   if (!model || model.length > 200 || /\s/.test(model)) throw new Error("Model name is missing or invalid; nothing was sent.");
   if (apiKey.length > 512 || /\s/.test(apiKey)) throw new Error("Key format is invalid; nothing was sent or stored.");
@@ -187,15 +187,16 @@ export function describeByokConfig(router) {
 // still visitor-chosen, but anything else must be called out as custom
 // so a pasted endpoint cannot quietly receive the key.
 export function describeByokEndpoint(router = {}) {
-  let url;
-  try { url = new URL(String(router.baseUrl ?? "").trim()); } catch {
-    return { origin: "", preset: null, custom: true, warning: "Enter a valid HTTPS service address. Nothing will be sent until the destination origin is clear." };
+  const checked = validatePublicHttpsUrl(router.baseUrl);
+  if (!checked.ok) {
+    return { origin: checked.origin || "", preset: null, custom: true, blocked: true, warning: checked.reason };
   }
+  const url = checked.url;
   const origin = url.origin;
   const preset = FREE_BYOK_PRESETS.find(item => item.id !== "custom" && item.baseUrl && new URL(item.baseUrl).origin === origin) || null;
-  if (preset) return { origin, preset: preset.id, custom: false, warning: `Preset endpoint: your key will be sent only to ${origin}.` };
+  if (preset) return { origin, preset: preset.id, custom: false, blocked: false, warning: `Preset endpoint: your key will be sent only to ${origin}.` };
   const lookalike = url.hostname.split(".").some(label => label.startsWith("xn--")) || /[^\x00-\x7F]/.test(url.hostname);
-  return { origin, preset: null, custom: true, warning: `Custom endpoint warning: your key will be sent to ${origin}. Only continue if you created or fully trust that exact origin.${lookalike ? " This hostname uses punycode or non-ASCII characters and may imitate a known service; compare every character." : ""}` };
+  return { origin, preset: null, custom: true, blocked: false, warning: `Custom endpoint warning: your key will be sent to ${origin}. Only continue if you created or fully trust that exact origin.${lookalike ? " This hostname uses punycode or non-ASCII characters and may imitate a known service; compare every character." : ""}` };
 }
 
 let memoryByokConfig = null;

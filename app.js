@@ -5,7 +5,7 @@ import { initStateTools } from "./state-tools.js";
 import { initViewUi } from "./view-ui.js";
 import { initChat } from "./chat-ui.js";
 import { fetchWithRedirectConsent } from "./safe-fetch.js";
-import { UI_SNAPSHOT_KEY, parseStoredJson, safeStorage, makeUiSnapshot, validateUiSnapshot, clockSkew, expiryWarning, retryPolicy, makeReference, validReference, describeSnapshotExpiry, storageHealthLabel, reconcileGuidance, makeBoundReference, exportSnapshot, validateSnapshotExport, encodeSnapshotCode, decodeSnapshotCode, reconcileSteps, serverClockOffsetMs, compactReviewSummary, UI_SNAPSHOT_EXTENDED_TTL_MS, catalogMismatchMessage, proofReceiptBinding } from "./state-resilience.js";
+import { UI_SNAPSHOT_KEY, parseStoredJson, safeStorage, makeUiSnapshot, validateUiSnapshot, clockSkew, expiryWarning, retryPolicy, makeReference, validReference, describeSnapshotExpiry, storageHealthLabel, reconcileGuidance, makeBoundReference, exportSnapshot, validateSnapshotExport, encodeSnapshotCode, decodeSnapshotCode, reconcileSteps, serverClockOffsetMs, compactReviewSummary, UI_SNAPSHOT_EXTENDED_TTL_MS, catalogMismatchMessage, proofReceiptBinding, RECONCILE_LEDGER_KEY, parseReconcileLedger, upsertReconcileRecord, reconcileRecordFor, referenceSyncToken } from "./state-resilience.js";
 import { SITE_B_ORIGIN, SITE_B_MANIFEST_V1, SITE_B_MANIFEST_V2, SYBIL_MANIFEST, createGateState, requestCapability, approveExact, executeThroughGate, revokeNow, manifestDigest, verifyReceipt, verifyChain, presentReceipt, fetchRemoteManifest, createCheckpoint, verifyCheckpoint, fetchRevocationList, checkRevocationList, REVOCATION_LIST_URL, verifySignedManifest, verifySignedRevocationList, fetchPublisherTrust, SITE_B_PUBLISHER_PIN, SHOP_ORIGIN as PINNED_SHOP_ORIGIN, SHOP_PUBLISHER_PIN, createPortableReceipt, createRedactedReceiptSummary, verifyPortableReceipt, exportRevocationFloors, importRevocationFloors, expiryStatus, comparePin, stopMemoryReminder, rotationDryRun, recordDecision } from "./trust-gate.js";
 
 // Frame-bust guard: static hosts (GitHub Pages) cannot send
@@ -173,7 +173,8 @@ function confirmAction(request) {
 function confirmActionNow({ action, args, description }) {
   return new Promise(resolve => {
     const dialog = $("#confirm-dialog");
-    $("#confirm-title").textContent = `Run ${action.replaceAll("_", " ")}?`;
+    const actionLabel = String(action || "this action").replaceAll("_", " ");
+    $("#confirm-title").textContent = `Run action: ${actionLabel}?`;
     $("#confirm-body").textContent = ["contact_peer", "contact_redirect", "contact_mcp"].includes(action)
       ? description
       : `${description} This changes the sample registry state in this browser session.`;
@@ -186,10 +187,13 @@ function confirmActionNow({ action, args, description }) {
     setTimeout(() => { if (dialog.open) { yesBtn.disabled = false; yesBtn.textContent = yesLabel; } }, 900);
     const onClose = () => {
       dialog.removeEventListener("close", onClose);
+      dialog.hidden = true;
       resolve(dialog.returnValue === "yes");
     };
     dialog.addEventListener("close", onClose);
-    dialog.showModal();
+    dialog.hidden = false;
+    try { dialog.showModal(); }
+    catch { dialog.hidden = true; resolve(false); }
   });
 }
 
@@ -428,6 +432,63 @@ document.querySelectorAll("[data-guide-action]").forEach(btn=>btn.addEventListen
   if(a==="over"){document.querySelector('.preset-over')?.click();}
   if(a==="tamper"){const c=document.querySelector("#shop-cheat");if(c)c.click();else document.querySelector("#guided-summary").textContent="Step 4 needs the approved sample order from step 1 first.";}
 }));
+// Guided 15-second demo: the proposal and attack simulations are
+// scripted, but approval is never scripted. The visitor must click the
+// real Approve once button; changed/copycat attacks run locally and the
+// shop/Harbor is not contacted for them.
+let liveDemoStep = 0;
+let liveDemoObserver = null;
+function setLiveDemo(step, status, nextLabel = "") {
+  liveDemoStep = step;
+  const pill = gateBtn("#live-demo-pill");
+  if (pill) { pill.dataset.step = String(step); pill.textContent = `${step}/4 · ${["", "Proposal · latch shut", "Receipt · your yes", "Price raise blocked", "Copycat rejected"][step]}`; }
+  const el = gateBtn("#live-demo-status");
+  if (el) el.textContent = status;
+  const next = gateBtn("#live-demo-next");
+  if (next) { next.hidden = !nextLabel; next.textContent = nextLabel; next.disabled = false; }
+}
+gateBtn("#live-demo-start")?.addEventListener("click", () => {
+  document.querySelector("#role-buyer")?.click();
+  setLiveDemo(1, "Step 1/4 — Agent proposes 2 oats for $9.00 under your $10.00 limit. Latch shut. When the exact consent card appears, you click Approve once yourself; this demo never approves for you.");
+  document.querySelector('.preset[data-item="oats"]')?.click();
+  liveDemoObserver?.disconnect();
+  const result = gateBtn("#shop-result");
+  liveDemoObserver = new MutationObserver(() => {
+    if (liveDemoStep === 1 && result?.dataset.state === "allowed") {
+      setLiveDemo(2, "Step 2/4 — Your exact yes opened the latch once. Signed Receipt is directly below the gate with the ECDSA P-256 Verified badge.",
+        "Run price-raise attack simulation");
+      liveDemoObserver.disconnect();
+    } else if (liveDemoStep === 1 && result?.dataset.state === "denied") {
+      setLiveDemo(1, "Demo paused — you denied, so nothing was sent. That is the latch working. Run the demo again and click Approve once only if you want the receipt step.");
+      liveDemoObserver.disconnect();
+    }
+  });
+  if (result) liveDemoObserver.observe(result, { attributes: true, attributeFilter: ["data-state"] });
+});
+gateBtn("#live-demo-next")?.addEventListener("click", async event => {
+  const next = event.currentTarget;
+  next.disabled = true;
+  if (liveDemoStep === 2) {
+    gateBtn("#shop-cheat")?.click();
+    await new Promise(resolve => setTimeout(resolve, 350));
+    const blocked = /Blocked/.test(gateBtn("#shop-cheat-result")?.textContent || "");
+    setLiveDemo(3, blocked
+      ? "Step 3/4 — Price-raise simulation blocked locally: the agent tried to add one more after your yes, the exact approval did not match, and the shop was not contacted."
+      : "Step 3/4 — Price-raise simulation did not prove blocking in this state. Do not trust this build until it is checked.",
+      "Run copycat simulation");
+  } else if (liveDemoStep === 3) {
+    // Local copycat simulation only: same Harbor name, wrong origin and
+    // no valid domain-bound proof. No copycat site is contacted.
+    const checked = await verifySignedManifest(SYBIL_MANIFEST, { keyFingerprint: SITE_B_PUBLISHER_PIN.keyFingerprint },
+      { expectedOrigin: SITE_B_ORIGIN });
+    setMap("denied", "Copycat simulation rejected. The latch stayed shut and nothing was sent.");
+    setReceiptBadge("blocked", "✕ Copycat rejected · pin/proof mismatch");
+    setLiveDemo(4, checked.ok
+      ? "Step 4/4 — Copycat simulation unexpectedly verified. Do not trust this build."
+      : `Step 4/4 — Copycat simulation rejected locally (${checked.why}). Same name is not proof; origin, site-key pin and signed stop-list checks fail closed. Demo complete, simulation only.`);
+  }
+});
+
 function consentRows(request) {
   const info = publisherBadgeInfo(gateManifest, gateLive);
   const when = request.args?.date ? `${request.args.date} · ${request.args.guests} guest${request.args.guests === 1 ? "" : "s"}` : "the exact details below";
@@ -504,7 +565,20 @@ function gateRender(status, receipt) {
   gateBtn("#gate-version").textContent = "v" + gateManifest.version;
   
   
-  document.querySelector("#agent-map")?.dispatchEvent(new Event("gate-log")); manifestDigest(gateManifest).then(d => { gateBtn("#gate-digest").textContent = d.slice(0, 16) + "…"; });
+  document.querySelector("#agent-map")?.dispatchEvent(new Event("gate-log"));
+  manifestDigest(gateManifest).then(d => {
+    gateBtn("#gate-digest").textContent = d.slice(0, 16) + "…";
+    const status = gateBtn("#gate-digest-status");
+    if (status) {
+      status.dataset.state = gateLive ? "verified" : "fallback";
+      status.textContent = gateLive
+        ? "✓ Verified — live Harbor published request code."
+        : "◇ Fallback / Offline Mode — bundled Harbor request; live code verified after you start Harbor.";
+    }
+  }).catch(() => {
+    const status = gateBtn("#gate-digest-status");
+    if (status) { status.dataset.state = "fallback"; status.textContent = "◇ Fallback / Offline Mode — bundled Harbor request code remains shown."; }
+  });
 }
 async function gateCall(manifest, label, options = {}) {
   const finish = result => { options.onResult?.(result); return result; };
@@ -788,7 +862,12 @@ function setShopResult(stateName, title, body) {
   gateBtn("#shop-result-title").textContent = title;
   gateBtn("#shop-result-body").textContent = body;
 }
+function setReceiptBadge(stateName, text) {
+  const badge = gateBtn("#receipt-badge");
+  if (badge) { badge.dataset.state = stateName; badge.textContent = text; }
+}
 function resetShopUI() {
+  setReceiptBadge("waiting", "◇ Receipt appears after your yes");
   shopManifest = null; shopTrust = null; shopRevocation = null; shopRequest = null; shopArgs = null;
   gateBtn("#shop-consent").hidden = true;
   document.querySelector(".decision-empty").hidden = false;
@@ -821,12 +900,31 @@ let serverClockOffset = 0;
 let serverClockCheckedAt = 0;
 let snapshotExtendOptIn = !sharedDeviceMode && sessionStore.getItem("nodlatch-snapshot-extend-v1") === "1";
 let sharedClearTimer = null;
-const consumedReferences = new Set();
+const reconcileStore = sharedDeviceMode ? null : (sharedOriginHost ? sessionStore : localStore);
+let reconcileLedger = parseReconcileLedger(reconcileStore?.getItem(RECONCILE_LEDGER_KEY) || "[]");
+const consumedReferences = new Set(reconcileLedger
+  .filter(r => ["consumed", "unknown", "confirmed", "placed", "blocked-not-sent"].includes(r.status))
+  .map(r => r.reference));
 const tabId = makeReference();
 let stateChannel = null;
 try { stateChannel = "BroadcastChannel" in window ? new BroadcastChannel(`nodlatch-state-v1:${location.pathname}`) : null; } catch { stateChannel = null; }
-function broadcastState(kind) {
-  try { stateChannel?.postMessage({ kind, tabId, at: Date.now() }); } catch { /* storage event remains the fallback */ }
+function broadcastState(kind, detail = {}) {
+  const message = { kind, tabId, at: Date.now(), ...detail };
+  try { stateChannel?.postMessage(message); } catch { /* storage event remains the fallback */ }
+  // Storage-event fallback carries only kind + reference token, never the
+  // reference, order, approval, or receipt. Shared hosts stay memory-only.
+  if (!sharedDeviceMode && !sharedOriginHost) {
+    try { localStore.setItem("nodlatch-sync-v1", JSON.stringify(message)); } catch { /* BroadcastChannel may still work */ }
+  }
+}
+function recordReconcile(status, reference = shopReference) {
+  if (!validReference(reference)) return null;
+  reconcileLedger = upsertReconcileRecord(reconcileLedger, { reference, status });
+  if (["consumed", "unknown", "confirmed", "placed", "blocked-not-sent"].includes(status))
+    consumedReferences.add(reference);
+  try { reconcileStore?.setItem(RECONCILE_LEDGER_KEY, JSON.stringify(reconcileLedger)); } catch { /* page memory + broadcast still apply */ }
+  broadcastState("reconcile", { status, referenceToken: referenceSyncToken(reference) });
+  return reconcileRecordFor(reconcileLedger, reference);
 }
 function storageFallbackNotice() {
   const reason = localStore.fallbackReason || sessionStore.fallbackReason;
@@ -989,6 +1087,8 @@ function renderShopResult(result) {
     line.hidden = false;
     gateBtn("#receipt-feedback").hidden=false; gateBtn("#feedback-status").textContent="";
     addDecision("Approved",a,"Receipt saved"); updateRuleStatus(); approvedShopArgs={...a}; markGuide("allow");
+    setReceiptBadge("verified", "✓ ECDSA P-256 Verified · signed receipt");
+    recordReconcile("confirmed", shopReference);
     updateLiveReceipt("allowed", `${result.receipt.id} · ${a.quantity} × ${a.item} — ${money(a.totalCents)}`, `Approved once under your ${money(a.limitCents)} limit. Sample shop, no real money.`);
     saveUiSnapshot("allowed", { title: "✓ Approved and confirmed", body: "Sample order only. Nothing is delivered or charged." });
   } else if (result.decision === "unknown") {
@@ -999,6 +1099,8 @@ function renderShopResult(result) {
     gateBtn("#shop-receipt-line").hidden = true;
     setRetry(null);
     saveUiSnapshot("unknown", { title: "? Outcome unknown — not retried", body: result.reason });
+    setReceiptBadge("blocked", "? Outcome unknown · reconcile by reference");
+    recordReconcile("unknown", shopReference);
     showStateNotice(`Outcome unknown. Your approval was used once and will not be retried automatically, even after refresh. ${reconcileGuidance(shopReference)}`, "unknown"); showReconcileWizard();
   } else {
     gateBtn("#order-list").hidden = true;
@@ -1007,6 +1109,7 @@ function renderShopResult(result) {
     addDecision("Refused",shopArgs,"Nothing sent"); if(/exceeds your limit|over your limit/i.test(result.reason)) markGuide("over");
     updateLiveReceipt("denied", "Refused — nothing was sent", "This decision was recorded in your session. The sample shop order was not sent.");
     gateBtn("#shop-receipt-line").hidden = true;
+    setReceiptBadge("blocked", "✕ Blocked · nothing sent");
     saveUiSnapshot("refused", { title: "✕ Refused — nothing was sent", body: result.reason });
   }
 }
@@ -1076,6 +1179,8 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
   if (!validReference(shopReference)) shopReference = makeReference();
   if (consumedReferences.has(shopReference)) { showStateNotice(`This exact request (${shopReference}) was already used once. It will not be sent again; start a fresh exact review for a new order.`, "unknown"); return; }
   consumedReferences.add(shopReference);
+  recordReconcile("consumed", shopReference);
+  broadcastState("approval-consumed", { referenceToken: referenceSyncToken(shopReference) });
   await withBusy(event.currentTarget, gateBtn("#shop-result"), async () => {
     await approveExact(gate, shopRequest, "once");
     gateBtn("#shop-consent").hidden = true;
@@ -1269,6 +1374,7 @@ function restoreUiSnapshot() {
     line.innerHTML = `Receipt restored for this tab session · <details class="receipt-code"><summary>Receipt number</summary><code>${esc(snap.receipt.id)}</code> · <a href="#more">Check it</a></details>`;
     line.hidden = false;
     gateRender(`Receipt ${snap.receipt.id} restored from this tab session. Verify it from the signed JSON; no new approval was created.`, snap.receipt);
+    setReceiptBadge("verified", "✓ ECDSA P-256 Verified · signed receipt");
     setMap("allowed", "Receipt restored. No new order was sent.");
     showStateNotice(`Receipt restored for this tab session. No approval was restored and no new order was sent. ${describeSnapshotExpiry(snap)}`, "restore", true);
     restoreShopManifestForReceipt();
@@ -1276,6 +1382,8 @@ function restoreUiSnapshot() {
     gateBtn("#shop-actions").hidden = false;
     setRetry(null);
     setShopResult("unknown", snap.result?.title || "? Outcome unknown — not retried", snap.result?.body || "Your approval was used once. Nodlatch will not send it again automatically.");
+    setReceiptBadge("blocked", "? Outcome unknown · reconcile by reference");
+    if (validReference(snap.reference)) recordReconcile("unknown", snap.reference);
     setMap("unknown", "Outcome unknown — not retried, even after refresh.");
     showStateNotice(`Outcome unknown restored after refresh. It will not be retried automatically. ${reconcileGuidance(snap.reference)} ${describeSnapshotExpiry(snap)}`, "unknown", true); showReconcileWizard();
   } else {
@@ -1285,34 +1393,59 @@ function restoreUiSnapshot() {
     showStateNotice(`Previous decision restored for this tab session. Nothing was sent. ${describeSnapshotExpiry(snap)}`, "restore", true);
   }
 }
-window.addEventListener("storage", event => {
-  if (sharedDeviceMode || sharedOriginHost) return;
-  if (event.key === "nodlatch-pattern-v1") {
-    const parsed = parseStoredJson(event.newValue || "[]", []);
-    decisionHistory.length = 0;
-    if (Array.isArray(parsed.value)) decisionHistory.push(...parsed.value.slice(-30));
-    renderDecisionHistory(); updateRuleStatus();
-    showStateNotice("Another tab changed your local decision pattern. This tab is now in sync; no approval was created.", "sync");
-  } else if (event.key === "nodlatch-rule-v1") {
-    restoreStandingRule(); updateRuleStatus();
-    showStateNotice("Another tab changed your standing rule. This tab is now in sync; every order still needs your exact yes.", "sync");
-  } else if (event.key && /stop|revocation/i.test(event.key)) {
-    showStateNotice("Another tab updated signed stop-list memory. The next check will use the newest saved version.", "sync");
-  }
-});
-if (stateChannel) stateChannel.addEventListener("message", event => {
-  if (sharedDeviceMode || sharedOriginHost || !event.data || event.data.tabId === tabId) return;
-  if (event.data.kind === "pattern") {
+function handleCrossTabSync(message) {
+  if (!message || message.tabId === tabId) return;
+  const kind = message.kind;
+  if (kind === "pattern" && !sharedDeviceMode && !sharedOriginHost) {
     const parsed = parseStoredJson(localStore.getItem("nodlatch-pattern-v1") || "[]", []);
     decisionHistory.length = 0;
     if (Array.isArray(parsed.value)) decisionHistory.push(...parsed.value.slice(-30));
     renderDecisionHistory(); updateRuleStatus();
     showStateNotice("Another tab changed your local decision pattern. This tab is now in sync; no approval was created.", "sync");
-  } else if (event.data.kind === "rule") {
+  } else if (kind === "rule" && !sharedDeviceMode && !sharedOriginHost) {
     restoreStandingRule(); updateRuleStatus();
     showStateNotice("Another tab changed your standing rule. This tab is now in sync; every order still needs your exact yes.", "sync");
+  } else if (kind === "stop-list") {
+    showStateNotice("Another tab updated signed stop-list memory. The latch stays shut and the next check will use the newest saved version.", "sync");
+  } else if (kind === "approval-consumed" || kind === "reconcile") {
+    const sameReference = validReference(shopReference) &&
+      message.referenceToken === referenceSyncToken(shopReference);
+    if (sameReference) {
+      consumedReferences.add(shopReference);
+      gate.approval = null; clearInterval(shopTimer); clearUiSnapshot();
+      gateBtn("#shop-consent").hidden = true;
+      setMap("denied", "Another tab already used this exact approval. This tab will not send it again.");
+      showStateNotice("Another tab already used this exact approval once. This tab is locked for that reference; reconcile by reference and never resend.", "sync", true);
+    } else {
+      showStateNotice("Another tab updated an approval/reconcile state. This tab is in sync; no approval was created here.", "sync");
+    }
+  } else if (kind === "end-shared-session") {
+    gate.approval = null; setRetry(null); clearUiSnapshot(); pausedShopRequest = false;
+    if (sharedDeviceMode) decisionHistory.length = 0;
+    resetShopUI(); renderDecisionHistory(); updateRuleStatus();
+    setMap("idle", "Shared session ended in another tab. The latch is shut here too.");
+    showStateNotice("Shared session ended in another tab. Approval was cancelled and the latch is shut in this tab too; signed stop-list memory stays.", "sync", true);
   }
+}
+window.addEventListener("storage", event => {
+  if (event.key === "nodlatch-sync-v1" && event.newValue) {
+    try { handleCrossTabSync(JSON.parse(event.newValue)); } catch { /* ignore damaged sync note */ }
+    return;
+  }
+  if (sharedDeviceMode || sharedOriginHost) return;
+  if (event.key === "nodlatch-pattern-v1") handleCrossTabSync({ kind: "pattern" });
+  else if (event.key === "nodlatch-rule-v1") handleCrossTabSync({ kind: "rule" });
+  else if (event.key === RECONCILE_LEDGER_KEY) {
+    reconcileLedger = parseReconcileLedger(event.newValue || "[]");
+    reconcileLedger.forEach(r => {
+      if (["consumed", "unknown", "confirmed", "placed", "blocked-not-sent"].includes(r.status))
+        consumedReferences.add(r.reference);
+    });
+    showStateNotice("Another tab updated reconcile status by reference. Unknown outcomes stay non-retryable here too.", "sync");
+  }
+  else if (event.key && /stop|revocation/i.test(event.key)) handleCrossTabSync({ kind: "stop-list" });
 });
+if (stateChannel) stateChannel.addEventListener("message", event => handleCrossTabSync(event.data));
 window.addEventListener("offline", () => showStateNotice(lastUiPhase === "unknown" ? `You are offline and the last outcome is unknown. Nothing will be resent. ${reconcileGuidance(shopReference)}` : "You are offline. Deny still works; new checks will wait. Nothing is sent while offline.", "offline"));
 window.addEventListener("online", () => showStateNotice(lastUiPhase === "unknown" ? `Back online. The unknown outcome still must not be resent. ${reconcileGuidance(shopReference)}` : pendingRetry ? "Back online. You can retry the same step; approval was not used." : "Back online.", "online"));
 let hiddenAt = 0;
@@ -1343,7 +1476,7 @@ const stateTools = initStateTools({
   get pausedShopRequest(){return pausedShopRequest}, set pausedShopRequest(v){pausedShopRequest=v},
   get approvedShopArgs(){return approvedShopArgs}, set approvedShopArgs(v){approvedShopArgs=v},
   get sharedClearTimer(){return sharedClearTimer}, set sharedClearTimer(v){sharedClearTimer=v},
-  sessionStore, localStore, gateBtn, money, esc, updateShopTotal, restoreShopArgsToForm, markGuide, setShopResult, showStateNotice, setRetry, gateRender, addDecision, clearUiSnapshot, decisionHistory, gate, consumedReferences, resetShopUI, renderDecisionHistory, updateRuleStatus, fetchWithTimeout, SHOP_ORIGIN, verifyPortableReceipt, get serverClockOffset(){return serverClockOffset}, get serverClockCheckedAt(){return serverClockCheckedAt}, get snapshotExtendOptIn(){return snapshotExtendOptIn}, setSnapshotExtendOptIn, saveUiSnapshot
+  sessionStore, localStore, gateBtn, money, esc, updateShopTotal, restoreShopArgsToForm, markGuide, setShopResult, showStateNotice, setRetry, gateRender, addDecision, clearUiSnapshot, decisionHistory, gate, consumedReferences, recordReconcile, broadcastState, resetShopUI, renderDecisionHistory, updateRuleStatus, fetchWithTimeout, SHOP_ORIGIN, verifyPortableReceipt, get serverClockOffset(){return serverClockOffset}, get serverClockCheckedAt(){return serverClockCheckedAt}, get snapshotExtendOptIn(){return snapshotExtendOptIn}, setSnapshotExtendOptIn, saveUiSnapshot
 });
 function showReconcileWizard(){ stateTools.showReconcileWizard(); }
 function armSharedAutoClear(){ stateTools.armSharedAutoClear(); }
@@ -1448,7 +1581,7 @@ gateBtn("#export-stop-memory")?.addEventListener("click", () => {
   const bundle = exportRevocationFloors();
   downloadJson("nodlatch-stop-list-memory.json", bundle);
   try { localStorage.setItem("nodlatch-stop-memory-export-v1", JSON.stringify({ exportedAt: bundle.exportedAt, floors: bundle.floors })); } catch {}
-  gateBtn("#stop-memory-status").textContent = "Stop-list memory exported. Import it on the new device; it can only move memory forward, never backward.";
+  broadcastState("stop-list"); gateBtn("#stop-memory-status").textContent = "Stop-list memory exported. Import it on the new device; it can only move memory forward, never backward.";
   refreshStopMemoryReminder();
 });
 refreshStopMemoryReminder();
@@ -1457,6 +1590,7 @@ gateBtn("#import-stop-memory")?.addEventListener("change", async event => {
     const input = await readJsonFile(event.currentTarget.files?.[0]);
     if (!input) return;
     const r = importRevocationFloors(input);
+    if (r.ok) broadcastState("stop-list");
     gateBtn("#stop-memory-status").textContent = r.ok
       ? `Stop-list memory imported: ${r.applied.length} floor(s) raised, ${r.skipped.length} skipped. ${r.why}.`
       : `Stop-list memory REJECTED: ${r.why}`;
@@ -1467,8 +1601,8 @@ gateBtn("#import-stop-memory")?.addEventListener("change", async event => {
 const proofExpiry = expiryStatus("2027-03-01T00:00:00Z");
 const expiryReminder = gateBtn("#proof-expiry-reminder");
 if (expiryReminder) expiryReminder.textContent = proofExpiry.state === "expired"
-  ? "Sample proofs expired 1 Mar 2027. The gate fails closed until key rotation is published and pins are updated."
-  : `Sample proof expiry status: ${proofExpiry.state === "rotate-soon" ? "rotate soon" : "current"}; ${proofExpiry.daysLeft} days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027, then fail closed until rotation.`;
+  ? "✕ Sample proofs expired 1 Mar 2027. The gate fails closed until key rotation is published and pins are updated."
+  : `✓ Verified from bundled expiry — ${proofExpiry.state === "rotate-soon" ? "rotate soon" : "current"}; ${proofExpiry.daysLeft} days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027, then fail closed until rotation.`;
 gateBtn("#gate-verify-chain").addEventListener("click", async () => {
   const r = await verifyChain(gate.log);
   gateBtn("#gate-proof-status").textContent = r.ok

@@ -1459,3 +1459,50 @@ body[data-role="developer"] #guided-check{display:none}
   .example-badge,.example-separator,.crypto-group,.crypto-attack{border:1px solid CanvasText}
   .hero-product .latch-stage{outline-color:CanvasText}
 }
+
+/* Technical + Live Latch Console round: white/black/grey only. Status is
+   shape, icon, border pattern, thickness and text, never colour alone. */
+dialog:not([open]){display:none!important}
+.hydration-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:2px dashed #525252;border-radius:999px;background:#fafafa;color:#262626;font-size:13px;font-weight:700;line-height:1.35}
+.hydration-status[data-state="verified"]{border-style:solid;border-color:#0a0a0a;background:#0a0a0a;color:#fff}
+.live-demo{display:grid;gap:10px;margin:22px 0;padding:18px;border:2px solid #0a0a0a;border-radius:20px;background:#fff}
+.live-demo .button{justify-self:start}
+.demo-pill{display:inline-flex;width:fit-content;padding:6px 12px;border:2px solid #0a0a0a;border-radius:999px;background:#fafafa;font-family:var(--mono);font-size:13px;font-weight:800}
+.demo-pill[data-step="2"]{background:#0a0a0a;color:#fff}
+.demo-pill[data-step="3"]{border-style:dashed}
+.demo-pill[data-step="4"]{border-style:double;border-width:4px}
+.receipt-badge{margin-left:auto;padding:6px 11px;border:2px dashed #525252;border-radius:999px;background:#fafafa;font-size:12px;font-weight:850;white-space:nowrap}
+.receipt-badge[data-state="verified"]{border-style:solid;border-color:#0a0a0a;background:#0a0a0a;color:#fff}
+.receipt-badge[data-state="blocked"]{border-style:double;border-width:4px;background:#fff;color:#0a0a0a}
+.manifest-validator{display:grid;gap:12px;margin:22px 0;padding:20px;border:1.5px solid #0a0a0a;border-radius:20px;background:#fafafa}
+.manifest-validator label{display:grid;gap:7px;font-weight:700}
+.manifest-validator input{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid #737373;border-radius:12px;background:#fff;color:#0a0a0a;font-family:var(--mono);font-size:14px}
+.manifest-validator .button{justify-self:start}
+.validator-results{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.validator-results li{padding:11px 13px;border:1.5px solid #0a0a0a;border-radius:14px;background:#fff}
+.validator-results li[data-pass="false"]{border-style:double;border-width:4px;background:#fafafa}
+.validator-results strong{font-family:var(--mono);font-size:13px}
+code{font-family:var(--mono)}
+.digest code,.receipt-line code,.validator-results code{padding:2px 7px;border:1px solid #d4d4d4;border-radius:999px;background:#fafafa}
+@media(min-width:1024px){
+  .hero{grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:40px;align-items:start}
+  .stage{position:sticky;top:84px;max-height:calc(100dvh - 100px);overflow-y:auto}
+  .hero-product{min-height:190px}
+  .latch-stage,.hero-latch{width:112px;height:112px}
+  .map-status{font-size:34px}
+}
+/* Signed receipt stays directly under the gate, with a calm placeholder
+   before approval instead of appearing from nowhere. */
+.stage .panel-evidence{display:block!important}
+.stage .panel-decision{display:block!important}
+@media(max-width:1023px){
+  .live-demo{order:3}
+  .receipt-badge{margin-left:0;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-product[data-state="requested"] .latch-stage{animation:none!important}
+  .hero-latch .bolt{transition:none!important}
+}
+@media(forced-colors:active){
+  .hydration-status,.demo-pill,.receipt-badge,.manifest-validator,.validator-results li{border:1px solid CanvasText}
+}

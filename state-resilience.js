@@ -473,3 +473,28 @@ export function catalogMismatchMessage({item="item",livePriceCents=null,catalogP
   return "";
 }
 export const APPROVAL_WINDOW_SECONDS = 45;
+
+// Client reconcile ledger: the reference/status pair survives refresh and
+// a serverless cold restart on the client, so an unknown outcome is never
+// resent just because the sample shop instance forgot it. Approval itself
+// is never stored here.
+export const RECONCILE_LEDGER_KEY = "nodlatch-reconcile-ledger-v1";
+export const RECONCILE_STATUSES = Object.freeze(["consumed", "unknown", "confirmed", "placed", "not-placed", "blocked-not-sent"]);
+export function parseReconcileLedger(raw) {
+  const parsed = typeof raw === "string" ? parseStoredJson(raw, []) : { value: raw, corrupt: false };
+  if (parsed.corrupt || !Array.isArray(parsed.value)) return [];
+  return parsed.value.filter(r => r && validReference(r.reference) &&
+    RECONCILE_STATUSES.includes(r.status) && Number.isFinite(r.at)).slice(-30);
+}
+export function upsertReconcileRecord(ledger, { reference, status, at = Date.now() } = {}) {
+  const rows = parseReconcileLedger(ledger).filter(r => r.reference !== reference);
+  if (!validReference(reference) || !RECONCILE_STATUSES.includes(status)) return rows;
+  rows.push({ reference, status, at });
+  return rows.slice(-30);
+}
+export function reconcileRecordFor(ledger, reference) {
+  return parseReconcileLedger(ledger).find(r => r.reference === reference) || null;
+}
+export function referenceSyncToken(reference) {
+  return validReference(reference) ? simpleChecksum(`nodlatch-sync|${reference}`) : "";
+}

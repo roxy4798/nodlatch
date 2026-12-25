@@ -1,3 +1,5 @@
+import { isPrivateOrReservedHost } from "./schema-guard.js";
+
 // Redirect-safe fetch for consent-bound destinations.
 //
 // A redirect to another origin is a new destination. It is never followed
@@ -24,6 +26,9 @@ export async function fetchWithRedirectConsent(fetchImpl, url, init = {}, option
     throw redirectError(`Destination ${current.origin} is not HTTPS; fail closed.`);
   }
   if (current.username || current.password) throw redirectError("Destination contains credentials; fail closed.");
+  if (!loopback && isPrivateOrReservedHost(current.hostname)) {
+    throw redirectError(`Destination ${current.origin} is a private, loopback, link-local or metadata host; fail closed.`, "private_destination_blocked");
+  }
   let headers = { ...(init.headers || {}) };
   let method = String(init.method || "GET").toUpperCase();
   let body = init.body;
@@ -72,6 +77,9 @@ export async function fetchWithRedirectConsent(fetchImpl, url, init = {}, option
     }
     if (next.username || next.password) {
       throw redirectError("Redirect destination contains credentials; fail closed.");
+    }
+    if (isPrivateOrReservedHost(next.hostname)) {
+      throw redirectError(`Redirect to private, loopback, link-local or metadata host ${next.origin} was blocked; fail closed.`, "private_destination_blocked");
     }
     if (next.origin !== current.origin) {
       if (typeof options.confirmRedirect !== "function") {

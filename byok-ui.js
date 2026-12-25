@@ -17,7 +17,7 @@ function updateSaveKeyState() {
   const button = $("#save-key"); if (!button) return;
   const info = describeByokEndpoint({ baseUrl: $("#router-url").value });
   const typed = $("#custom-origin-confirm")?.value.trim() || "";
-  const customReady = !info.custom || (typed === info.origin && customOriginAllowedByCsp(info.origin));
+  const customReady = !info.blocked && (!info.custom || (typed === info.origin && customOriginAllowedByCsp(info.origin)));
   button.disabled = !($("#api-key").value.trim() && keyChecklistComplete() && customReady);
   button.textContent = $("#key-storage-mode")?.value === "tab" ? "Save in this tab" : "Save in memory only";
 }
@@ -28,8 +28,8 @@ function refreshEndpointWarning() {
     ? `${info.warning} This origin is not in the page CSP allowlist yet. Type it exactly, then use “Allow this origin in CSP and reload” before pasting a key.`
     : info.warning;
   el.dataset.custom = info.custom ? "true" : "false";
-  const wrap = $("#custom-origin-confirm-wrap"); if (wrap) wrap.hidden = !info.custom;
-  const actions = $("#custom-origin-actions"); if (actions) actions.hidden = !info.custom;
+  const wrap = $("#custom-origin-confirm-wrap"); if (wrap) wrap.hidden = !info.custom || info.blocked;
+  const actions = $("#custom-origin-actions"); if (actions) actions.hidden = !info.custom || info.blocked;
   updateSaveKeyState();
 }
 function applyProviderPreset(id) {
@@ -59,7 +59,7 @@ $("#provider-preset").addEventListener("change", event => applyProviderPreset(ev
 $("#allow-custom-origin").addEventListener("click", () => {
   const info = describeByokEndpoint({ baseUrl: $("#router-url").value });
   const typed = $("#custom-origin-confirm").value.trim();
-  if (!info.custom || typed !== info.origin) {
+  if (info.blocked || !info.custom || typed !== info.origin) {
     keyStatusEl.textContent = `Type the exact custom origin ${info.origin || "shown above"} first. Nothing was saved or sent.`;
     return;
   }
