@@ -13,6 +13,37 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   tech?.addEventListener("click", () => setView("technical"));
   document.querySelectorAll(".agent-view-link").forEach((l) => l.addEventListener("click", () => { setView("technical"); const av=document.querySelector("#agent-view"); if(av) av.open=true; }));
   setView(location.hash === "#agent-view" ? "technical" : "plain");
+  // Cognitive-load focus mode: the first visit shows only try -> prove ->
+  // chat. Every feature stays in the DOM; "Everything" (or a deep link to
+  // a tucked-away section) reveals safety, Harbor, agents and records.
+  const focusSimple = document.querySelector("#focus-simple");
+  const focusEverything = document.querySelector("#focus-everything");
+  const focusStatus = document.querySelector("#focus-status");
+  const tucked = ["#how", "#agent-view", "#more", "#record", "#trust-gate", "#conformance", "#registry"];
+  const setFocus = (mode) => {
+    document.body.dataset.focus = mode;
+    focusSimple?.setAttribute("aria-pressed", String(mode === "simple"));
+    focusEverything?.setAttribute("aria-pressed", String(mode === "everything"));
+    if (focusStatus) focusStatus.textContent = mode === "simple"
+      ? "Safety, Harbor, agents and records are tucked away."
+      : "Everything is shown, including safety, Harbor, agents and records.";
+  };
+  focusSimple?.addEventListener("click", () => setFocus("simple"));
+  focusEverything?.addEventListener("click", () => setFocus("everything"));
+  document.querySelectorAll("[data-show-everything]").forEach((l) =>
+    l.addEventListener("click", () => setFocus("everything")));
+  const revealHash = () => {
+    if (!tucked.includes(location.hash)) return;
+    setFocus("everything");
+    if (location.hash === "#agent-view") document.querySelector("#agent-view")?.setAttribute("open", "");
+    if (["#more", "#record", "#trust-gate", "#conformance", "#registry"].includes(location.hash))
+      document.querySelector("#more")?.setAttribute("open", "");
+  };
+  addEventListener("hashchange", revealHash);
+  document.querySelectorAll('a[href="#more"]').forEach((l) =>
+    l.addEventListener("click", () => { setFocus("everything"); document.querySelector("#more")?.setAttribute("open", ""); }));
+  setFocus(tucked.includes(location.hash) ? "everything" : "simple");
+  revealHash();
   const preview = document.querySelector("#agent-preview");
   if (preview) {
     fetchWithTimeout("./agent-manifest.json", { headers: { accept: "application/json" } })

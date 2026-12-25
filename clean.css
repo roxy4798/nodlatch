@@ -1371,3 +1371,29 @@ footer{margin-top:88px;padding-top:32px;padding-bottom:56px}
 .start-here{max-width:46ch;margin:0 0 20px;font-size:15px;line-height:1.55;color:#3f3f3f}
 .start-here a{color:#0a0a0a;font-weight:700;text-underline-offset:3px}
 @media(max-width:640px){.start-here{font-size:14.5px;margin-bottom:16px}}
+
+/* UI/UX cognitive-load round: simple first, everything one tap away.
+   White/black only. No feature removed: tucked sections stay in DOM and
+   deep links reveal them (view-ui.js focus mode). */
+body[data-focus="simple"] #how,body[data-focus="simple"] #agent-view,body[data-focus="simple"] #more{display:none}
+.focus-toggle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px}
+.focus-toggle button{min-height:44px;padding:9px 16px;border:1.5px solid #a3a3a3;border-radius:999px;background:#fff;color:#0a0a0a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.focus-toggle button[aria-pressed="true"]{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+.focus-toggle button:hover,.focus-toggle button:focus-visible{border-color:#0a0a0a}
+.focus-toggle span{flex:1 1 220px;color:#737373;font-size:13.5px;line-height:1.45}
+.start-here span{color:#737373;font-weight:600}
+.hero{padding-bottom:40px}
+.plain-section,.more,.ask{padding-top:44px}
+.guided-steps li{padding:15px 18px}
+#how>.how-steps li{min-height:0;padding:20px}
+.section-head{margin-bottom:16px}
+@media(max-width:1023px){.focus-toggle{order:4;margin:0}.start-here{order:3;margin:0}}
+@media(max-width:640px){
+  .hero{padding-bottom:32px;gap:16px}
+  .plain-section,.more,.ask{padding-top:36px}
+  .focus-toggle span{flex-basis:100%}
+  .guided-steps li{padding:14px}
+  .samples{display:grid;grid-template-columns:1fr 1fr;overflow:visible;padding:14px 16px 4px}
+  .samples button{white-space:normal;text-align:center}
+}
+@media(forced-colors:active){.focus-toggle button{border:1px solid ButtonText}.focus-toggle button[aria-pressed="true"]{forced-color-adjust:none}}

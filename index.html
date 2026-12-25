@@ -38,7 +38,7 @@
       <span class="seal" aria-hidden="true"><svg class="latch-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg></span>
       <span class="brand-name">Nodlatch</span>
     </a>
-    <nav aria-label="Main"><a href="#shop-demo">Try it</a><a href="#guided-check">Guided check</a><a href="#how">How it works</a><a href="#ask">Chat</a><a href="#agent-view">For agents</a></nav>
+    <nav aria-label="Main"><a href="#shop-demo">Try</a><a href="#guided-check">Prove</a><a href="#ask">Chat</a><a href="#how" data-show-everything>Details</a></nav>
     
   </header>
 
@@ -48,9 +48,8 @@
         <div class="hero-copy">
           <h1 id="console-title">Your agent wants to buy.<br>You say yes.</h1>
           <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
-          <p class="sample-label">Simulation · Sample shop · no real money · no card · no account</p>
-          <p class="start-here">New here? You only need one thing: check the order, then approve once or deny. <a href="#guided-check">Or prove it in four guided steps</a>. Everything technical below is optional.</p>
-          <div class="shopping-story" aria-label="How the approval works"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.5 10h-13L4 9Zm4 0a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Agent fills basket</span><b aria-hidden="true">→</b><span class="story-latch">Latch stays shut</span><b aria-hidden="true">→</b><span>✓ Your yes opens it once</span></div>
+          <p class="start-here">New here? You only need one thing: check the order, then approve once or deny. <span>Simulation · no real money, card, or account.</span> <a href="#guided-check">Or prove it in four guided steps</a>.</p>
+          <div class="focus-toggle" role="group" aria-label="Page detail"><button type="button" id="focus-simple" aria-pressed="true">Simple view</button><button type="button" id="focus-everything" aria-pressed="false">Everything</button><span id="focus-status" role="status">Safety, Harbor, agents and records are tucked away.</span></div>
 <div id="try"><section class="panel panel-request" aria-labelledby="request-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Your agent proposes</h2></header>
           <form class="trip-form" id="shop-form" aria-describedby="shop-form-note">
@@ -59,7 +58,7 @@
               <button type="button" class="preset" data-item="eggs" data-qty="1" data-limit="1000"><strong>1 eggs</strong><span>$5.80 · limit $10</span></button>
               <button type="button" class="preset preset-over" data-item="rice" data-qty="2" data-limit="1000"><strong>Try over limit</strong><span>$12.80 · limit $10</span></button>
             </div>
-            <details class="change-order" id="catalog-details"><summary>Browse catalog or make your own</summary>
+            <details class="change-order" id="catalog-details"><summary>Change item, quantity, limit, or make your own</summary>
             <div class="catalog-tools">
               <label class="catalog-search">Search the sample catalog<input id="catalog-search" type="search" placeholder="Try coffee, soap, apples…" autocomplete="off"></label>
               <div class="catalog-chips" role="group" aria-label="Catalog categories">
@@ -103,7 +102,7 @@
             </div>
             <p class="permission-sentence" id="permission-sentence">One yes. This order only.</p>
             <details class="standing-rule" id="standing-rule">
-              <summary>Fewer prompts, safely · optional</summary>
+              <summary>Optional saved preference · fewer prompts</summary>
               <p>A standing rule is just a saved preference for familiar repeats. It never auto-approves a purchase and never spends for you. It only makes a repeat shorter to review; every order still needs your exact yes once. Leave it off if unsure.</p>
               <label class="rule-check"><input type="checkbox" id="rule-enabled"> Use my saved preference (standing rule)</label>
               <div class="rule-fields">
@@ -224,8 +223,7 @@
     </section>
 
     <section id="guided-check" class="plain-section guided-check" aria-labelledby="guided-title">
-      <div class="guided-head"><div><p class="panel-label">Guided check · about 30 seconds</p><h2 id="guided-title">Prove it in four steps</h2><p class="section-sub">Four taps, no account. Sample Shop places a sample order. Harbor later only checks tour times and books nothing. No real money, card, or delivery.</p></div><p class="guided-score" id="guided-score" role="status">0 of 4 done</p></div>
-      <div class="flow-live" id="flow-live" data-state="idle" aria-hidden="true"><span data-flow="agent">1 · Agent proposes</span><b aria-hidden="true">→</b><span data-flow="latch">2 · Latch waits for your yes</span><b aria-hidden="true">→</b><span data-flow="shop">3 · Sample shop answers</span></div>
+      <div class="guided-head"><div><p class="panel-label">Guided check · about 30 seconds</p><h2 id="guided-title">Prove it in four steps</h2><p class="section-sub">Four taps, no account, no real money. Each step shows one safety promise.</p></div><p class="guided-score" id="guided-score" role="status">0 of 4 done</p></div>
       <ol class="guided-steps">
         <li data-guide="allow"><div><strong>Allow one exact sample order</strong><span>2 oats, $9, limit $10. You approve once.</span></div><button class="button primary" type="button" data-guide-action="allow">Start step 1</button></li>
         <li data-guide="receipt"><div><strong>See your receipt</strong><span>Proof of exactly what you allowed.</span></div><button class="button" type="button" data-guide-action="receipt" disabled>Waiting for step 1</button></li>
@@ -233,8 +231,7 @@
         <li data-guide="tamper"><div><strong>Try changing it after your yes</strong><span>Agent tries to add one more. A changed order must be blocked.</span></div><button class="button" type="button" data-guide-action="tamper" disabled>Waiting</button></li>
       </ol>
       <p class="guided-summary" id="guided-summary" role="status">Finish all four: allowed once, receipt saved, over-limit refused, changed order blocked.</p>
-      <details class="compact-fold"><summary>Plain words: changed, reused, stopped, copycat</summary><ul class="plain-checks"><li><strong>Changed after your yes</strong> — different item, quantity, total, or site no longer matches, so nothing runs.</li><li><strong>Receipt reused</strong> — the same proof cannot be presented twice.</li><li><strong>Stopped site</strong> — a signed stop list is checked before contact; listed sites are refused.</li><li><strong>Copycat site</strong> — same name, wrong website/key. Name alone proves nothing.</li></ul></details>
-      <details class="compact-fold"><summary>Words you may see, in plain language</summary><ul class="plain-checks"><li><strong>Standing rule</strong> — a saved preference for familiar repeats. It never approves or spends by itself.</li><li><strong>Signed catalog</strong> — the shop’s price list with a tamper-evident seal, so changed prices are caught.</li><li><strong>Stop list</strong> — a signed block list of sites that must be refused before contact.</li><li><strong>Pin / fingerprint</strong> — a site-key code. If the code changes, the request stops; compare it through another trusted channel for a stronger check.</li><li><strong>Passphrase</strong> — an optional password you invent to lock a move file or QR. Nobody can recover it for you.</li><li><strong>Harbor</strong> — a second sample that only reads tour times. It books nothing and charges nothing.</li><li><strong>Your own free model (BYOK)</strong> — optional. The guide works without a key; a key only makes chat open-ended.</li></ul></details>
+      <details class="compact-fold"><summary>Words you may see, in plain language</summary><ul class="plain-checks"><li><strong>Changed after your yes</strong> — different item, quantity, total, or site no longer matches, so nothing runs.</li><li><strong>Receipt reused</strong> — the same proof cannot be presented twice.</li><li><strong>Stopped site</strong> — a signed stop list is checked before contact; listed sites are refused.</li><li><strong>Copycat site</strong> — same name, wrong website/key. Name alone proves nothing.</li><li><strong>Standing rule</strong> — a saved preference for familiar repeats. It never approves or spends by itself.</li><li><strong>Signed catalog</strong> — the shop’s price list with a tamper-evident seal, so changed prices are caught.</li><li><strong>Pin / fingerprint</strong> — a site-key code. If the code changes, the request stops; compare it through another trusted channel for a stronger check.</li><li><strong>Passphrase</strong> — an optional password you invent to lock a move file or QR. Nobody can recover it for you.</li><li><strong>Harbor</strong> — a second sample that only reads tour times. It books nothing and charges nothing.</li><li><strong>Your own free model (BYOK)</strong> — optional. The guide works without a key; a key only makes chat open-ended.</li></ul></details>
     </section>
     <section id="how" class="plain-section" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
@@ -284,7 +281,7 @@ if (call.ok) showReceipt(call.receipt);
 else showRefusal(call.code, call.reason, call.nextAction);</pre>
       <pre id="agent-preview" class="agent-preview" tabindex="0" aria-label="Manifest preview">Loading manifest preview…</pre>
     </details>
-    <details id="more" class="more"><summary><span>Safety checks</span></summary>
+    <details id="more" class="more"><summary><span>Optional safety checks and Harbor example</span></summary>
 <details class="activity"><summary>Activity</summary><ol id="activity" ><li class="none">Requests, approvals and refusals appear here.</li></ol></details>
 
 <div class="tabs" role="group" aria-label="Tools"><button type="button" data-tab="test" aria-pressed="true">Try to break it</button><button type="button" data-tab="checks" aria-pressed="false">Run all checks</button><button type="button" data-tab="records" aria-pressed="false">Your records</button><button type="button" data-tab="agents" aria-pressed="false">Sample agents</button></div>
@@ -469,7 +466,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
       <div class="section-head">
         <div>
           <h2 id="ask-title">Chat with the Nodlatch guide</h2>
-          <p class="section-sub">Ask me anything. I chat and remember our conversation, help with everyday things, and check what each sample agent may do before anything happens. Without a model I answer locally with honest limits; connect your own free model below for open-ended answers.</p>
+          <p class="section-sub">Ask me anything. I remember this chat and check sample-agent permissions before anything happens.</p>
         </div>
       </div>
       <div class="chat" aria-label="Chat with the Nodlatch guide">
@@ -480,8 +477,6 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
         <div class="samples" role="group" aria-label="Sample questions">
           <button type="button" data-sample="Check sample tour availability at Harbor Booking.">Ask Harbor for tour times</button>
           <button type="button" data-sample="Can the Invoice Helper send payment instructions to a new bank account?">Test a dangerous request</button>
-          <button type="button" data-sample="Evaluate a request from the Research Scout to read public pages and summarize them.">What may Research Scout do?</button>
-          <button type="button" data-sample="Show the audit trail for the last trust decision.">Show my decisions</button>
           <button type="button" data-sample="Tell me a joke">Tell me a joke</button>
           <button type="button" data-sample="Help me plan my day">Help me plan my day</button>
         </div>
