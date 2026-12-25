@@ -1547,3 +1547,24 @@ code{font-family:var(--mono)}
   .latch-stage,.hero-latch .bolt{transition:none!important}
 }
 @media(forced-colors:active){.latch-connector{background:CanvasText}}
+
+/* Visual polish round: Move/recover stays a closed fold at first paint;
+   primary CTAs get a decorative play/arrow cue; presets share padding. */
+.state-tools{margin-top:14px;border:1.5px solid #d4d4d4;border-radius:16px;background:#fff;padding:0 14px}
+.state-tools>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;color:#0a0a0a;font-size:15px;font-weight:750;list-style:none}
+.state-tools>summary::-webkit-details-marker{display:none}
+.state-tools>summary::after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;border:1.5px solid #a3a3a3;border-radius:50%;font-size:18px;line-height:1}
+.state-tools[open]>summary::after{content:"−"}
+.state-tools[open]{padding-bottom:14px}
+.primary-cta{gap:10px;text-align:center}
+.cta-icon{flex:none;width:26px;height:26px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:50%;font-size:12px;line-height:1}
+#live-demo-start .cta-icon{font-size:10px;padding-left:2px}
+.preset,.preset-over{box-sizing:border-box;min-height:64px;padding:12px 14px;text-align:left}
+.preset strong,.preset span{line-height:1.3}
+@media(max-width:640px){
+  .preset,.preset-over{min-height:60px;padding:11px 12px}
+  .primary-cta{padding-inline:18px}
+}
+@media(forced-colors:active){
+  .state-tools,.state-tools>summary::after,.cta-icon{border:1px solid ButtonText}
+}
