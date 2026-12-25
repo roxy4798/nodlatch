@@ -1368,3 +1368,6 @@ footer{margin-top:88px;padding-top:32px;padding-bottom:56px}
 @media(prefers-reduced-motion:reduce){.opening{display:none}}
 @media(prefers-reduced-data:reduce){.opening{display:none}.hero-copy>*,.stage{animation:none!important}}
 @media(forced-colors:active){.chat-hint{color:CanvasText}.samples button{border:1px solid ButtonText}}
+.start-here{max-width:46ch;margin:0 0 20px;font-size:15px;line-height:1.55;color:#3f3f3f}
+.start-here a{color:#0a0a0a;font-weight:700;text-underline-offset:3px}
+@media(max-width:640px){.start-here{font-size:14.5px;margin-bottom:16px}}
