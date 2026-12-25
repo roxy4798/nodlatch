@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "origin": "https://harbor-booking-agent.vercel.app",
+  "subjectOrigin": "https://harbor-booking-agent.vercel.app",
+  "publisher": "Sample Harbor Cooperative",
+  "agent": "harbor-booking",
+  "agentId": "agent://sample-harbor/harbor-booking",
+  "key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "9vNjaf79hvBanR2YCaeUcouu20SV8MaotHtfWyfTKt0",
+    "y": "L0w2WVB2o5EPCq5gQupVdii2MXY3nFdogIsn16kQLBw",
+    "alg": "ES256",
+    "use": "sig",
+    "fingerprint": "c22405dcda4835bf463d7366c647ae8f7c57c0e6e78e1c830f8932f9bb2bd44b"
+  },
+  "publicKeyJwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "9vNjaf79hvBanR2YCaeUcouu20SV8MaotHtfWyfTKt0",
+    "y": "L0w2WVB2o5EPCq5gQupVdii2MXY3nFdogIsn16kQLBw"
+  },
+  "keyFingerprint": "c22405dcda4835bf463d7366c647ae8f7c57c0e6e78e1c830f8932f9bb2bd44b",
+  "fingerprint": "c22405dcda4835bf463d7366c647ae8f7c57c0e6e78e1c830f8932f9bb2bd44b",
+  "fingerprintMethod": "sha256 of SPKI DER, hex",
+  "manifestUrl": "https://harbor-booking-agent.vercel.app/agent-manifest.json",
+  "revocationUrl": "https://harbor-booking-agent.vercel.app/revocations.json",
+  "issuedAt": "2026-12-24T10:23:20Z",
+  "expiresAt": "2027-03-01T00:00:00Z",
+  "sampleData": true,
+  "identity": {
+    "domainBound": true,
+    "realWorldIdentityVerified": false,
+    "label": "Domain-bound publisher key for harbor-booking-agent.vercel.app — sample publisher, real-world identity not verified",
+    "honestScope": "This key is bound to the domain that serves this document over HTTPS. A valid manifest/revocation signature proves authorship by whoever holds the matching private key; it does not verify a real-world or legal identity, and the publisher is a sample. Whoever controls the domain can rotate the key, so verifiers should pin the fingerprint or cross-check the registry mirror; rotation must then fail closed until the pin is updated and the visitor re-approves.",
+    "privateKeyHandling": "Generated locally, used once to sign the static manifest and revocation files, then deleted. It is not in any repository, deployment, or log. Rotation therefore requires a new keypair and republishing this document."
+  },
+  "role": "registry-mirror",
+  "mirroredBy": "https://nodlatch.vercel.app"
+}

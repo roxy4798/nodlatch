@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sequence": 3,
+  "issuer": "https://harbor-booking-agent.vercel.app",
+  "publisher": "Sample Harbor Cooperative",
+  "issuedAt": "2026-12-24T10:23:20Z",
+  "expiresAt": "2027-03-01T00:00:00Z",
+  "updatedAt": "2026-12-24T10:23:20Z",
+  "sampleData": true,
+  "note": "Signed static revocation list for the sample trust gate. Sequence is monotonic; poll before delegation. Stale, expired, rolled-back, tampered, malformed or unavailable lists fail closed. Domain-bound publisher key; sample publisher, real-world identity not verified.",
+  "revoked": [
+    {
+      "agentId": "agent://sample-harbor/retired-booking-clone",
+      "origin": "https://harbor-deals.example",
+      "agent": "harbor-booking",
+      "reason": "sample clone retired",
+      "revokedAt": "2026-12-24T00:00:00Z"
+    }
+  ],
+  "proof": {
+    "type": "ecdsa-p256-sha256-canonical-json",
+    "algorithm": "ES256",
+    "purpose": "agent-trust/revocation/v1",
+    "signedPayload": "UTF-8 canonical JSON (sorted keys, no whitespace) of {purpose, origin, keyFingerprint, signedAt, expiresAt, body}, body = object without proof; signature is base64url raw r||s",
+    "keyFingerprint": "c22405dcda4835bf463d7366c647ae8f7c57c0e6e78e1c830f8932f9bb2bd44b",
+    "fingerprintMethod": "sha256 of SPKI DER, hex",
+    "signedAt": "2026-12-24T10:23:20Z",
+    "expiresAt": "2027-03-01T00:00:00Z",
+    "signature": "CPfGaSH5kD9spmYsMLBCtqEs3sIv6ZyAn7Znc2n0gYtwuzOe2hcmbSnZLo5WS96kQyxVJSXtkp49xgP5w6VNmA"
+  }
+}

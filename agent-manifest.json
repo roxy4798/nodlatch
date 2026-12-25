@@ -1,0 +1,182 @@
+{
+  "actions": {
+    "agentTools": [
+      "list_agents",
+      "verify_agent",
+      "evaluate_request",
+      "get_audit_log",
+      "issue_trust_badge",
+      "revoke_trust_badge"
+    ],
+    "module": "./site-actions.js",
+    "version": 1,
+    "effects": {
+      "read": [
+        "list_agents",
+        "verify_agent",
+        "evaluate_request",
+        "get_audit_log"
+      ],
+      "irreversible": [
+        "issue_trust_badge",
+        "revoke_trust_badge"
+      ]
+    }
+  },
+  "agent_mcp": {
+    "available": true,
+    "endpoint": "https://nodlatch.vercel.app/api/mcp",
+    "transport": "streamable-http",
+    "protocol": "mcp",
+    "protocol_version": "2025-03-26",
+    "front_man": "trust_registry",
+    "network": "agent_trust_registry",
+    "tools": [
+      "list_agents",
+      "verify_agent",
+      "evaluate_request",
+      "get_audit_log",
+      "issue_trust_badge",
+      "revoke_trust_badge"
+    ],
+    "read_tools_execute": [
+      "list_agents",
+      "verify_agent",
+      "evaluate_request",
+      "get_audit_log"
+    ],
+    "consent_required_tools": [
+      "issue_trust_badge",
+      "revoke_trust_badge"
+    ],
+    "note": "Public JSON-RPC MCP baseline. Read tools use labelled sample records. State changes are discovered but never executed by this endpoint; visitor consent in the browser is required."
+  },
+  "allowed_peers": [
+    "https://harbor-booking-agent.vercel.app",
+    "https://nodlatch.vercel.app"
+  ],
+  "brand": "Nodlatch \u2014 the latch opens on your nod.",
+  "logo": "Black rounded square with a white latch keeper and bolt",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static-plus-function",
+    "public_mcp_facade": true,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "agent_trust_registry",
+          "trust_registry"
+        ],
+        "front_man": "trust_registry",
+        "network": "agent_trust_registry",
+        "url": "agent_trust_registry"
+      }
+    ],
+    "imports": [
+      {
+        "network": "harbor_booking",
+        "url": "https://harbor-booking-agent.vercel.app/harbor_booking"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "byok_router": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "note": "Optional visitor-supplied free-provider key only. Presets cover OpenRouter free, Groq free, Gemini free, Cohere trial, Z.ai GLM Flash, Cloudflare Workers AI free, and a custom free OpenAI-compatible service. No publisher-funded default model; without a key the published network graph runs locally."
+  },
+  "networks": [
+    {
+      "description": "Browser-native cross-origin trust gate plus registry: your agent asks a sample shop for one exact grocery order under your limit, you approve the exact item, total, limit, origin and manifest digest, a signed receipt is issued, and over-limit, changed, copycat or revoked requests fail closed. A second sample peer proves the same gate for tour availability.",
+      "front_man": "trust_registry",
+      "hocon": "./agent_trust_registry.network.json",
+      "name": "agent_trust_registry",
+      "sample_queries": [
+        "Check sample tour availability at Harbor Booking.",
+        "Verify the Harbor Booking Agent and tell me what it may do.",
+        "Can the Invoice Helper send payment instructions to a new bank account?",
+        "Evaluate a request from the Research Scout to read public pages and summarize them.",
+        "Show the audit trail for the last trust decision.",
+        "Issue a trust badge for the Harbor Booking Agent."
+      ],
+      "tags": [
+        "agentified-website",
+        "trust",
+        "security",
+        "registry"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the exact allowlisted origins in allowed_peers: the Harbor Booking peer network and this site's own MCP endpoint, after the visitor agrees on a consent card where required. No sly_data is sent to peers."
+  },
+  "theme": {
+    "primary": "#0a0d12",
+    "ink": "#0a0d12",
+    "signal": "#08764a",
+    "paper": "#ffffff"
+  },
+  "trust_gate": {
+    "mode": "browser-native-sample",
+    "approval_binding": [
+      "capability",
+      "origin",
+      "publisher",
+      "publisher_key_fingerprint",
+      "manifest_sha256_digest"
+    ],
+    "receipt": "ecdsa-p256-sha256-signed-json",
+    "fail_closed_on": [
+      "digest_mismatch",
+      "sybil_clone",
+      "revoked_badge",
+      "capability_drift",
+      "no_approval",
+      "argument_drift",
+      "amount_limit",
+      "frequency_limit",
+      "shared_revocation",
+      "replay_nonce",
+      "publisher_proof_invalid",
+      "publisher_key_rotation",
+      "revocation_stale_or_rollback"
+    ],
+    "publisher_identity": {
+      "mode": "domain-bound-key",
+      "algorithm": "ECDSA P-256 (ES256) over canonical JSON, base64url signature",
+      "provider_trust_url": "https://harbor-booking-agent.vercel.app/.well-known/agent-trust.json",
+      "registry_mirror_url": "https://nodlatch.vercel.app/.well-known/agent-trust.json",
+      "key_fingerprint": "c22405dcda4835bf463d7366c647ae8f7c57c0e6e78e1c830f8932f9bb2bd44b",
+      "fingerprint_method": "sha256 of SPKI DER, hex",
+      "signed_objects": [
+        "provider agent-manifest.json (proof field)",
+        "provider revocations.json (proof field, sequence + issuedAt + expiresAt)"
+      ],
+      "real_world_identity_verified": false,
+      "honest_scope": "Domain-bound only: the signed manifest was authored by whoever holds the private key matching the public key served by the provider domain and mirrored/pinned by this registry. It does not verify a real-world or legal identity; the publisher is a sample. The private key was generated locally, used once to sign the static files, and deleted; rotation means a new keypair, republishing both .well-known documents, updating the pin, and fresh visitor approval."
+    },
+    "sample_data": true,
+    "receipt_verification": "offline from receipt JSON (public key JWK + fingerprint embedded); ephemeral demo session key, not a real-world identity",
+    "audit": "sha256-hash-chained decision log, verifyChain recomputes every entry",
+    "agent_map": "live agent-to-agent visual with idle/requested/approved/allowed/denied states",
+    "provider_origin": "https://harbor-booking-agent.vercel.app",
+    "provider_manifest_url": "https://harbor-booking-agent.vercel.app/agent-manifest.json",
+    "cross_origin_fetch": "The demo fetches the provider manifest and availability file cross-origin (CORS) from the provider deployment; no private data leaves the browser.",
+    "limits": "exact arguments plus maxAmount/maxCalls/windowSeconds per capability, enforced before provider execution",
+    "shared_revocation": "https://harbor-booking-agent.vercel.app/revocations.json polled cross-origin; signed with sequence, issuedAt and expiresAt; stale, expired, rolled-back, tampered, malformed or unavailable lists fail closed in adoption tool and gate",
+    "checkpoint": "signed audit checkpoint anchor {entries,head}; tail truncation and total rewrite detectable against anchor kept outside log",
+    "adoption": "guardCapability({manifestUrl,capability,args,approve}) fetches manifest, verifies domain-bound publisher proof against the provider /.well-known/agent-trust.json, verifies signed revocation freshness, consents, executes provider capability",
+    "identity": "domain-bound publisher key for harbor-booking-agent.vercel.app, mirrored and pinned by this registry; sample publisher, real-world identity not verified; ephemeral session key proves receipt/checkpoint integrity only"
+  }
+}

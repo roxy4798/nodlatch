@@ -1,0 +1,16 @@
+{
+  "name": "nodlatch_mcp",
+  "transport": "streamable-http",
+  "protocol_version": "2025-03-26",
+  "endpoint": "https://nodlatch.vercel.app/api/mcp",
+  "read_tools": [
+    "list_agents",
+    "verify_agent",
+    "evaluate_request",
+    "get_audit_log"
+  ],
+  "consent_required_tools": [
+    "issue_trust_badge",
+    "revoke_trust_badge"
+  ]
+}

@@ -1,7 +1,7 @@
 # Nodlatch developer quickstart (5 minutes)
 
-Version 0.2.1. Install `npm install nodlatch`, or copy four
-dependency-free files to your static site:
+Version 0.2.1, local copy. Not published to npm and no public repository
+is claimed. Copy four dependency-free files to your static site:
 `nodlatch.js`, `adopt-trust-gate.js`, `trust-gate.js`, `safe-fetch.js`.
 Optional: `nodlatch.d.ts` for TypeScript, `nodlatch.schema.json` for
 shape validation. Live docs: https://nodlatch.vercel.app/DEVELOPER.md

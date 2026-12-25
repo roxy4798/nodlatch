@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://openrouter.ai/api/v1/ https://api.groq.com/openai/v1/ https://generativelanguage.googleapis.com/v1beta/openai/ https://api.cohere.ai/compatibility/v1/ https://api.z.ai/api/paas/v4/ https://api.cloudflare.com/client/v4/accounts/ https://harbor-booking-agent.vercel.app https://nodlatch-shop.vercel.app https://nodlatch.vercel.app https://agent-trust-registry.vercel.app; worker-src 'none'; frame-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Nodlatch — Approve what your agent buys</title>
+  <meta name="description" content="Nodlatch lets your agent help with everyday shopping, but nothing is ordered until you approve the exact item, total, and limit. A signed receipt records what happened.">
+  <link rel="canonical" href="https://nodlatch.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nodlatch">
+  <meta property="og:title" content="Nodlatch — Approve what your agent buys">
+  <meta property="og:description" content="Approve the exact grocery order and limit, or deny it. Either way, you keep a signed receipt. Sample shop, no real money.">
+  <meta property="og:url" content="https://nodlatch.vercel.app/">
+  <meta property="og:image" content="https://nodlatch.vercel.app/og-home.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+      <link rel="preconnect" href="https://nodlatch-shop.vercel.app" crossorigin>
+  <link rel="preconnect" href="https://harbor-booking-agent.vercel.app" crossorigin>
+  <link rel="stylesheet" href="./clean.css?v=20261225-a11y4">
+  <link rel="modulepreload" href="./app.js">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="opening" aria-hidden="true"><div class="opening-inner"><svg class="opening-latch latch-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect class="opening-bolt" x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg><span class="opening-word">Nodlatch</span><span class="opening-line"></span></div></div>
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="Nodlatch home">
+      <span class="seal" aria-hidden="true"><svg class="latch-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg></span>
+      <span class="brand-name">Nodlatch</span>
+    </a>
+    <nav aria-label="Main"><a href="#shop-demo">Try it</a><a href="#guided-check">Guided check</a><a href="#how">How it works</a><a href="#ask">Chat</a><a href="#agent-view">For agents</a></nav>
+    
+  </header>
+
+    <main id="main" tabindex="-1">
+    <section id="shop-demo" class="console" aria-labelledby="console-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="console-title">Your agent wants to buy.<br>You say yes.</h1>
+          <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
+          <p class="sample-label">Simulation · Sample shop (write) · no real money · no card · no account</p>
+          <div class="shopping-story" aria-label="How the approval works"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.5 10h-13L4 9Zm4 0a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Agent fills basket</span><b aria-hidden="true">→</b><span class="story-latch">Latch stays shut</span><b aria-hidden="true">→</b><span>✓ Your yes opens it once</span></div>
+<div id="try"><section class="panel panel-request" aria-labelledby="request-title">
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Your agent proposes</h2></header>
+          <form class="trip-form" id="shop-form" aria-describedby="shop-form-note">
+            <div class="preset-row" role="group" aria-label="One-click sample orders">
+              <button type="button" class="preset" data-item="oats" data-qty="2" data-limit="1000"><strong>2 oats</strong><span>$9 · limit $10</span></button>
+              <button type="button" class="preset" data-item="eggs" data-qty="1" data-limit="1000"><strong>1 eggs</strong><span>$5.80 · limit $10</span></button>
+              <button type="button" class="preset preset-over" data-item="rice" data-qty="2" data-limit="1000"><strong>Try over limit</strong><span>$12.80 · limit $10</span></button>
+            </div>
+            <details class="change-order" id="catalog-details"><summary>Browse catalog or make your own</summary>
+            <div class="catalog-tools">
+              <label class="catalog-search">Search the sample catalog<input id="catalog-search" type="search" placeholder="Try coffee, soap, apples…" autocomplete="off"></label>
+              <div class="catalog-chips" role="group" aria-label="Catalog categories">
+                <button type="button" class="chip is-active" data-category="All">All</button><button type="button" class="chip" data-category="Breakfast">Breakfast</button><button type="button" class="chip" data-category="Pantry">Pantry</button><button type="button" class="chip" data-category="Fresh">Fresh</button><button type="button" class="chip" data-category="Home">Home</button>
+              </div>
+              <p class="catalog-live" id="catalog-live" role="status">Prices load live from the sample shop server when you open this.</p>
+              <button type="button" class="button quiet" id="catalog-refresh">Refresh prices</button>
+              <div class="catalog-grid" id="catalog-grid" role="group" aria-label="Sample catalog items"></div>
+              <p class="note" id="catalog-empty" hidden>No sample item matches. Try another word, or make your own below.</p>
+            </div>
+            <div class="trip-fields shop-fields">
+              <label for="shop-item">What
+                <select id="shop-item"><optgroup label="Breakfast"><option value="oats" data-price="450" data-category="Breakfast" selected>Oats</option><option value="eggs" data-price="580" data-category="Breakfast">Eggs</option><option value="milk" data-price="320" data-category="Breakfast">Milk</option><option value="bread" data-price="380" data-category="Breakfast">Bread</option><option value="yogurt" data-price="240" data-category="Breakfast">Yogurt</option><option value="coffee" data-price="720" data-category="Breakfast">Coffee</option></optgroup><optgroup label="Pantry"><option value="rice" data-price="640" data-category="Pantry">Rice</option><option value="pasta" data-price="410" data-category="Pantry">Pasta</option><option value="flour" data-price="350" data-category="Pantry">Flour</option><option value="sugar" data-price="300" data-category="Pantry">Sugar</option><option value="canned beans" data-price="260" data-category="Pantry">Canned Beans</option><option value="olive oil" data-price="890" data-category="Pantry">Olive Oil</option></optgroup><optgroup label="Fresh"><option value="apples" data-price="520" data-category="Fresh">Apples</option><option value="bananas" data-price="310" data-category="Fresh">Bananas</option><option value="carrots" data-price="280" data-category="Fresh">Carrots</option><option value="cheese" data-price="610" data-category="Fresh">Cheese</option><option value="tomatoes" data-price="430" data-category="Fresh">Tomatoes</option><option value="spinach" data-price="340" data-category="Fresh">Spinach</option></optgroup><optgroup label="Home"><option value="soap" data-price="290" data-category="Home">Soap</option><option value="toothpaste" data-price="360" data-category="Home">Toothpaste</option><option value="shampoo" data-price="540" data-category="Home">Shampoo</option><option value="detergent" data-price="780" data-category="Home">Detergent</option><option value="tissues" data-price="220" data-category="Home">Tissues</option><option value="batteries" data-price="650" data-category="Home">Batteries</option></optgroup></select>
+              </label>
+              <label for="shop-qty">How many
+                <select id="shop-qty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+              </label>
+              <label for="shop-limit">Most you allow
+                <select id="shop-limit">
+                  <option value="500">$5.00</option>
+                  <option value="1000" selected>$10.00</option>
+                  <option value="1500">$15.00</option>
+                  <option value="2500">$25.00</option>
+                </select>
+              </label>
+            </div>
+            <div class="custom-order">
+              <label class="rule-check"><input type="checkbox" id="custom-enabled"> Make my own item instead</label>
+              <div class="custom-fields" id="custom-fields" hidden>
+                <label>Item name<input id="custom-name" type="text" maxlength="31" placeholder="e.g. birthday candles" autocomplete="off"></label>
+                <label>Your price each ($)<input id="custom-price" type="number" min="0.01" max="25" step="0.01" inputmode="decimal" placeholder="3.50"></label>
+                <label>Your limit ($, optional)<input id="custom-limit" type="number" min="1" max="25" step="0.01" inputmode="decimal" placeholder="10.00"></label>
+              </div>
+              <p class="note">Custom price is set by you. It is <strong>not</strong> a realtime shop price and is not in the signed catalog. Your exact yes still covers the name, price, quantity and limit, once.</p>
+            </div>
+            </details>
+            <div class="order-summary" id="shop-total" role="status" aria-live="polite">
+              <div><span>Total</span><strong id="summary-total">$9.00</strong></div>
+              <div><span id="summary-left-label">Room left</span><strong id="summary-left">$1.00</strong></div>
+              <p id="summary-limit">Limit $10.00</p>
+            </div>
+            <p class="permission-sentence" id="permission-sentence">One yes. This order only.</p>
+            <details class="standing-rule" id="standing-rule">
+              <summary>Fewer prompts, safely · optional</summary>
+              <p>Opt in to a narrow standing rule. It never auto-approves a purchase. It only makes a familiar repeat shorter to review; every order still needs your exact yes once.</p>
+              <label class="rule-check"><input type="checkbox" id="rule-enabled"> Use my standing rule</label>
+              <div class="rule-fields">
+                <label>Category<select id="rule-category"><option value="essentials">Everyday essentials</option><option value="groceries">Groceries only</option></select></label>
+                <label>Shop<select id="rule-shop"><option value="Corner Shop">Corner Shop (sample)</option></select></label>
+                <label>Daily cap<select id="rule-daily-cap"><option value="1000">$10.00</option><option value="2000" selected>$20.00</option><option value="3000">$30.00</option></select></label>
+                <label>Rule expires<select id="rule-expiry"><option value="1">Tomorrow</option><option value="7" selected>In 7 days</option><option value="30">In 30 days</option></select></label>
+              </div>
+              <p class="note" id="rule-status" role="status">Off. Every order gets the full review.</p>
+              <label class="rule-check"><input type="checkbox" id="shared-device-mode"> Shared-device mode: keep no local decision pattern</label>
+              <p class="note" id="shared-device-status" role="status">Privacy: the rule and order pattern stay only in this browser (localStorage). On a shared device, turn on shared-device mode before deciding: it clears the saved pattern and standing rule, keeps new decisions in page memory only, and disables the standing rule. Signed stop-list memory stays for rollback protection. No account, no card, no address. <button class="button quiet" id="pattern-reset" type="button">Reset local pattern</button></p>
+            </details>
+            <button class="button primary trip-submit" id="shop-request" type="submit">Review this exact order</button>
+            <p class="note" id="shop-form-note">Demo: you see the agent proposal, then decide.</p>
+          </form>
+        </section></div>
+        </div>
+<p class="state-notice" id="state-notice" role="status" aria-live="polite" hidden></p><div class="stage"><figure class="hero-product" id="agent-map" data-state="idle" aria-label="Latch status">
+          <div class="latch-stage">
+            <svg class="latch-logo hero-latch" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect class="bolt" x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg>
+          </div>
+          <figcaption class="hero-status"><span class="latch-note">The latch waits for your yes.</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing has been sent yet.</span></figcaption>
+        </figure><section class="panel panel-decision" aria-labelledby="decision-title">
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">02</span><h2 id="decision-title">Approval</h2></header>
+          <div class="decision-empty">
+            <p class="decision-empty-title">No request waiting</p>
+            <p>Your approval appears here before anything is sent.</p><ol class="decision-steps"><li>Check item and total.</li><li>Approve once, or deny.</li><li>Keep your proof.</li></ol><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
+          </div>
+          <article class="consent-card consumer-consent" id="shop-consent" hidden aria-labelledby="shop-consent-title" aria-describedby="shop-consent-note">
+            <p class="panel-label">Before anything is sent</p>
+            <h3 id="shop-consent-title" tabindex="-1">Allow this exact sample order?</h3>
+            <div id="shop-consent-details"></div>
+            <p class="note" id="shop-consent-note">Take your time. This exact request stays open for 2 minutes, then simply ask again. No rush. Approval expiry will be shown here.</p>
+            <div class="expiry-visual" aria-label="Approval window"><span>Approval window</span><progress aria-label="Approval time remaining" id="shop-expiry-progress" max="120" value="120"></progress><span id="shop-expiry-label">2:00 left · approve again after it closes</span></div>
+            <details class="more-options"><summary>More options</summary><div class="consent-choices" aria-label="Other choices">
+              <button class="button quiet" id="shop-change-limit" type="button">Change limit</button>
+              <button class="button quiet" id="shop-reduce-qty" type="button">Reduce quantity</button>
+              <button class="button quiet" id="shop-decide-later" type="button">Decide later</button>
+            </div></details>
+            <div class="consent-actions">
+              <button class="button primary" id="shop-approve-once" type="button">✓ Approve once</button>
+              <button class="button deny-button" id="shop-deny" type="button">✕ Deny</button>
+            </div>
+          </article>
+          <p class="latest-line"><strong id="latest-verdict">○ Latch shut</strong> <span id="latest-reason">Nothing is approved yet.</span></p>
+        </section><section class="panel panel-evidence" aria-labelledby="evidence-title">
+          <header class="panel-head"><span class="panel-index" aria-hidden="true">03</span><h2 id="evidence-title">Your proof</h2></header>
+          <article class="trip-result" id="shop-result" data-state="idle">
+            
+            <h3 id="shop-result-title" tabindex="-1">○ Waiting for your decision</h3>
+            <p id="shop-result-body">After you decide, this card says plainly what happened.</p>
+            <ul class="tour-list" id="order-list" hidden></ul>
+            <p class="receipt-line" id="shop-receipt-line" hidden></p>
+            <details class="receipt-feedback" id="receipt-feedback" hidden><summary>Optional: was this yes right?</summary><div>
+              <button class="button quiet" id="feedback-right" type="button">Yes, right</button>
+              <button class="button quiet" id="feedback-wrong" type="button">Not really</button>
+              <span id="feedback-status" role="status"></span></div>
+            </details>
+            <details class="decision-history" id="decision-history">
+              <summary>Your local decision pattern</summary><p class="note" id="pattern-summary">Stored only in this browser. Reset it any time in the standing-rule panel.</p><p class="note">Shared device? Turn on shared-device mode in the standing-rule panel before deciding, or reset now. Reset clears the decision pattern and standing rule from this browser. Signed stop-list memory stays, because removing it would weaken rollback protection.</p><button class="button quiet" id="pattern-reset-2" type="button">Reset local pattern now</button>
+              <ul id="decision-history-list"><li>No decision yet.</li></ul>
+            </details>
+            <details class="state-tools" id="state-tools">
+              <summary>Move or recover this context · optional</summary>
+              <p class="note">Export saves this tab context (order, reference, receipt if present) as a file or copy code for another device. It is never an approval: importing still needs a fresh exact review, and an unknown outcome stays unknown. Keep the file private.</p>
+              <label class="note" for="state-move-passphrase">Optional passphrase: encrypts the exported file, code, move link and QR on this device (AES-GCM). The other device needs the same passphrase. It is never stored or sent; leave empty for a plain private code.</label>
+              <input id="state-move-passphrase" type="password" autocomplete="off" placeholder="Optional move passphrase">
+              <div class="state-tool-actions">
+                <button class="button quiet" id="state-export" type="button">Export context file</button>
+                <button class="button quiet" id="state-copy-code" type="button">Copy context code</button>
+                <button class="button quiet" id="state-copy-reference" type="button">Copy reference</button>
+                <button class="button quiet" id="state-share-link" type="button">Copy move link for another device</button>
+                <button class="button quiet" id="state-show-qr" type="button">Show QR for another device</button>
+                <button class="button quiet" id="state-extend-snapshot" type="button">Keep this tab context 30 minutes (opt-in)</button>
+                <label class="button quiet state-import-label">Import context file<input type="file" id="state-import-file" accept="application/json,.json,.txt,text/plain" class="file-input"></label>
+              </div>
+              <label class="note" for="state-import-code">Or paste a context code from another device</label>
+              <textarea id="state-import-code" rows="2" placeholder="NLCTX1.… / NLCTX2.… encrypted, or paste the whole move link" autocomplete="off" spellcheck="false"></textarea>
+              <button class="button quiet" id="state-import-code-btn" type="button">Import context code</button>
+              <p class="note" id="state-tools-status" role="status"></p>
+              <p class="note" id="state-lay-steps"></p>
+              <ul class="note" id="state-lay-checklist"></ul>
+              <p class="note" id="state-autosave-status" role="status"></p>
+              <p class="note" id="state-clock-status" role="status"></p>
+              <p class="note" id="state-storage-status" role="status"></p>
+              <ol class="note" id="state-recovery-wizard"></ol>
+              <div id="state-qr-box" hidden><p class="note"><strong>Scan on the other device.</strong> This QR is made on this device only. It carries context, never your yes. Keep it private.</p><div id="state-qr" role="img" aria-label="QR code for moving this context to another device"></div><p class="note" id="state-qr-status" role="status"></p><div class="state-tool-actions"><button class="button quiet" id="state-qr-fallback" type="button">QR will not scan?</button><button class="button quiet" id="state-qr-copy-link" type="button">Copy move link instead</button></div><ol class="note" id="state-qr-fallback-steps" hidden></ol></div>
+              <p class="note">iPhone or Safari? Private browsing can block storage and copy can need a tap. Use Export, Copy code, or the move link before closing this tab. The move link carries context only, never your yes. Keep it private like the file.</p>
+              <div id="reconcile-wizard" hidden>
+                <p><strong>Outcome unknown? Reconcile by reference, never resend.</strong></p>
+                <ol id="reconcile-steps"></ol>
+                <div class="state-tool-actions">
+                  <button class="button quiet" id="reconcile-check" type="button">Ask shop about this reference</button>
+                  <button class="button quiet" id="reconcile-placed" type="button">Shop confirmed: placed</button>
+                  <button class="button quiet" id="reconcile-not-placed" type="button">Shop confirmed: not placed</button>
+                </div>
+                <label class="button quiet state-import-label">Verify signed receipt proof<input type="file" id="reconcile-receipt-file" accept="application/json,.json" class="file-input"></label>
+                <p class="note">Signed receipt proof is stronger than a proof code: it checks the signature and exact sample result on this device. It does not prove payment or delivery.</p>
+                <p class="note" id="reconcile-honesty">Honest limit: the sample shop duplicate table is per-instance memory, not a durable store. The bound reference and kept proof or signed receipt still help after a restart. A real shop must store references durably. Never resend on unknown.</p>
+                <p class="note" id="reconcile-status" role="status"></p>
+              </div>
+              <button class="button quiet" id="shared-keep-session" type="button" hidden>Keep this session</button>
+              <button class="button quiet" id="shared-end-session" type="button" hidden>End shared session now (clear everything on this page)</button>
+              <p class="note" id="shared-idle-status" role="status"></p>
+            </details>
+            <p class="trace-line" id="shop-trace">Nothing is sent before your yes.</p>
+            <div class="trip-actions" id="shop-actions" hidden>
+              <button class="button" id="shop-retry" type="button" hidden>Try the same order again</button>
+              <button class="button" id="shop-cheat" type="button" hidden>Let the agent try to add one more</button>
+              <button class="button" id="shop-raise-limit" type="button" hidden>Raise my limit</button><button class="button" id="shop-reset" type="button">Start over</button>
+              <p class="note" id="shop-cheat-result" role="status"></p>
+            </div>
+          </article>
+        </section></div>
+        
+      
+</div>
+    </section>
+
+    <section id="guided-check" class="plain-section guided-check" aria-labelledby="guided-title">
+      <div class="guided-head"><div><p class="panel-label">Guided check · about 30 seconds</p><h2 id="guided-title">Prove it in four steps</h2><p class="section-sub">Sample Shop places a sample order (<strong>write</strong>). Harbor later only reads tour times. No real money, card, account, or delivery.</p></div><p class="guided-score" id="guided-score" role="status">0 of 4 done</p></div>
+      <div class="flow-live" id="flow-live" data-state="idle" aria-hidden="true"><span data-flow="agent">1 · Agent proposes</span><b aria-hidden="true">→</b><span data-flow="latch">2 · Latch waits for your yes</span><b aria-hidden="true">→</b><span data-flow="shop">3 · Sample shop answers</span></div>
+      <ol class="guided-steps">
+        <li data-guide="allow"><div><strong>Allow one exact sample order</strong><span>2 oats, $9, limit $10. You approve once.</span></div><button class="button primary" type="button" data-guide-action="allow">Start step 1</button></li>
+        <li data-guide="receipt"><div><strong>See your receipt</strong><span>Proof of exactly what you allowed.</span></div><button class="button" type="button" data-guide-action="receipt" disabled>Waiting for step 1</button></li>
+        <li data-guide="over"><div><strong>Try over your limit</strong><span>$12.80 against a $10 limit must be refused before the shop is contacted.</span></div><button class="button" type="button" data-guide-action="over" disabled>Waiting</button></li>
+        <li data-guide="tamper"><div><strong>Try changing it after your yes</strong><span>Agent tries to add one more. A changed order must be blocked.</span></div><button class="button" type="button" data-guide-action="tamper" disabled>Waiting</button></li>
+      </ol>
+      <p class="guided-summary" id="guided-summary" role="status">Finish all four: allowed once, receipt saved, over-limit refused, changed order blocked.</p>
+      <details class="compact-fold"><summary>Plain words: changed, reused, stopped, copycat</summary><ul class="plain-checks"><li><strong>Changed after your yes</strong> — different item, quantity, total, or site no longer matches, so nothing runs.</li><li><strong>Receipt reused</strong> — the same proof cannot be presented twice.</li><li><strong>Stopped site</strong> — a signed stop list is checked before contact; listed sites are refused.</li><li><strong>Copycat site</strong> — same name, wrong website/key. Name alone proves nothing.</li></ul></details>
+    </section>
+    <section id="how" class="plain-section" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="how-steps"><li><strong>Your agent asks</strong>You see item, total and limit.</li><li><strong>You decide</strong>Approve once, or deny. Over the limit is blocked.</li><li><strong>You get a receipt</strong>A plain record of your decision.</li></ol>
+      <details class="compact-fold"><summary>Safety and small shops</summary>
+      <h3 class="limits-title">Limits and safety</h3>
+      <p class="note limits">Sample shop: no delivery, card or address. The publisher key identifies a site, not a verified person or company. If an approved order times out, the result is shown as unknown and is never retried automatically. A redirect to another site asks for fresh approval first.</p>
+      <h3 class="limits-title">What it stops, and what it does not</h3>
+      <ol class="how-steps">
+        <li><strong>Changed after your yes</strong>A different item, total, capability or site no longer matches the approval, so nothing runs.</li>
+        <li><strong>Copycat or stopped site</strong>The site key and signed stop list are checked before contact. A mismatch is refused.</li>
+        <li><strong>Not a payment guarantee</strong>This sample moves no money. A real shop must still enforce the approved total where payment happens.</li>
+      </ol>
+      <h3 class="limits-title">For a small shop</h3>
+      <p class="note limits"><strong>Agent or consumer site:</strong> copy the four module files, show the exact consent screen, and call <code>guardCapability</code> from <code>nodlatch.js</code>. <strong>Shop or provider:</strong> publish a signed manifest, catalog and stop list over HTTPS with CORS, protect the signing key, and verify the approved total again in your own checkout. Nodlatch does not replace stock, delivery or payment enforcement.</p>
+      </details>
+    </section>
+    <details id="agent-view" class="plain-section tech-section compact-fold" aria-labelledby="agent-view-title">
+      <summary id="agent-view-title">For other agents</summary>
+      <p class="section-sub">Public files another agent can read. No login, no key.</p>
+      <p class="note">Without a key, the browser runs the published network graph itself. Agents can also use the public MCP baseline at <code>/api/mcp</code> for sample registry reads; state changes still require visitor consent. In browsers with WebMCP, an agent can call <code>propose_grocery_order</code> and <code>get_decision_record</code>. Without WebMCP, the normal page flow is the fallback. There is no tool for approving.</p>
+      <div class="agent-links">
+        <a class="button" href="./agent-manifest.json">agent-manifest.json</a>
+        <a class="button" href="./agent_trust_registry.network.json">agent network JSON</a>
+        <a class="button" href="./links.json">links.json</a>
+        <a class="button" href="./runtime.js">runtime.js</a>
+        <a class="button" href="./nodlatch.js">nodlatch.js module</a>
+        <a class="button" href="https://nodlatch.vercel.app/api/mcp">MCP endpoint</a>
+        <a class="button" href="./DEVELOPER.md">Developer quickstart</a>
+        <a class="button" href="./nodlatch.d.ts">TypeScript types</a>
+        <a class="button" href="./nodlatch.schema.json">JSON schema</a>
+        <a class="button" href="./examples/webmcp-fallback.js">WebMCP fallback</a>
+        <a class="button" href="./examples/unknown-cookbook.js">Unknown cookbook</a>
+        <a class="button" href="./examples/second-sample-shop.js">Second sample shop</a>
+        <a class="button" href="./quickstart-walkthrough.mjs">Scripted walkthrough</a>
+      </div>
+      <pre aria-label="Small shop integration example">import { guardCapability } from "./nodlatch.js";
+
+const call = await guardCapability({
+  manifestUrl: "https://shop.example/agent-manifest.json",
+  capability: "place a grocery order",
+  args: { item: "oats", quantity: 2 },
+  amount: 9,
+  approve: request =&gt; showExactConsent(request) // item, total, limit, origin, expiry; Deny equally clear
+});
+if (call.ok) showReceipt(call.receipt);
+else showRefusal(call.code, call.reason, call.nextAction);</pre>
+      <pre id="agent-preview" class="agent-preview" tabindex="0" aria-label="Manifest preview">Loading manifest preview…</pre>
+    </details>
+    <details id="more" class="more"><summary><span>Safety checks</span></summary>
+<details class="activity"><summary>Activity</summary><ol id="activity" ><li class="none">Requests, approvals and refusals appear here.</li></ol></details>
+
+<div class="tabs" role="group" aria-label="Tools"><button type="button" data-tab="test" aria-pressed="true">Try to break it</button><button type="button" data-tab="checks" aria-pressed="false">Run all checks</button><button type="button" data-tab="records" aria-pressed="false">Your records</button><button type="button" data-tab="agents" aria-pressed="false">Sample agents</button></div>
+<section id="record" data-pane="records" hidden class="section record" aria-labelledby="record-title">
+      <div class="section-head"><div><h2 id="record-title">Your decision record</h2>
+      <p class="section-sub">Every yes and no from this visit, in order. It is your sample session record, not a public list of real users.</p></div>
+      <div class="record-tools"><p class="record-summary" id="record-summary" role="status">0 decisions · 0 allowed · 0 denied</p><p class="record-sources"><a href="https://harbor-booking-agent.vercel.app/agent-manifest.json">Harbor’s published request</a> · <a href="https://harbor-booking-agent.vercel.app/revocations.json">signed stop list</a> · <a href="./agent-manifest.json">Nodlatch manifest</a></p><button class="button" id="record-download" type="button" disabled>Download your record</button></div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Session decision record, scrollable"><table>
+      <caption class="registry-caption">Your record · sample orders and checks · each entry linked to the last</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Decision</th><th scope="col">Why</th><th scope="col">Record code</th></tr></thead>
+      <tbody id="record-rows"><tr><td colspan="4">No decision yet. Your first yes or no will appear here.</td></tr></tbody></table></div>
+    </section>
+    <section id="trust-gate" data-pane="test" class="section" aria-labelledby="trust-gate-title">
+      <div class="section-head">
+        <div>
+          <h2 id="trust-gate-title">Second example: Harbor Booking (read-only)</h2>
+          <p class="section-sub">Harbor is not shopping and places no booking. It only <strong>reads</strong> sample tour availability, a lower-risk action than the Sample Shop <strong>write</strong> above. Same latch: honest question first, then changed request, copycat site, and stop list. Each unsafe retry should be refused. Simulation only.</p>
+        </div>
+        <a class="button" href="?demo=1#trust-gate">Start the guided check</a>
+      </div>
+      <div class="gate-sites">
+        <article class="site-row">
+          <p class="panel-label">Asks</p>
+          <h3>Your agent</h3>
+          <code>https://nodlatch.vercel.app</code>
+          <p><strong>Read only.</strong> Wants to know which sample harbor tours are free. No booking, no payment.</p>
+        </article>
+        <div class="gate-arrow" aria-hidden="true"><span>your nod</span></div>
+        <article class="site-row">
+          <p class="panel-label">Answers</p>
+          <h3>Harbor Booking</h3>
+          <code>https://harbor-booking-agent.vercel.app</code>
+          <p><strong>Read only · answers availability.</strong></p><p><span id="gate-publisher">Sample Harbor Cooperative</span> · <span id="gate-agent-id">agent://sample-harbor/harbor-booking</span> · manifest <span id="gate-version">v1</span></p>
+          <p class="publisher-line"><span class="publisher-badge" id="gate-publisher-badge" data-state="unchecked">Identity not checked yet</span></p>
+          <dl class="identity-facts identity-facts-compact" aria-label="Publisher identity proof scope">
+            <div><dt>Sample publisher claim</dt><dd data-publisher="claim">Checked on first request</dd></div>
+            <div><dt>Site it is tied to</dt><dd data-publisher="domain">harbor-booking-agent.vercel.app</dd></div>
+            <div><dt>Site key</dt><dd data-publisher="key">Checked on first request</dd></div>
+            <div><dt>Honest limit</dt><dd data-publisher="scope">This ties the claim to the site key only. It does not verify a person or company.</dd></div>
+          </dl>
+          <p class="digest">Published request code <code id="gate-digest">checking…</code></p>
+          <details class="pin-tools"><summary>First visit? Check the site-key pin</summary>
+            <p><strong>Plain words:</strong> a fingerprint is a site-key code. A digest is a file-change code. A stop list is a signed block list. First use is trust-on-first-use: this page remembers the sample site-key codes below, and a changed code stops the request. For a stronger check, get the code through another trusted channel, paste it here, and compare. A match proves the same domain key only, not a legal person or company.</p>
+            <ol class="pin-steps"><li>Copy the Harbor or Corner Shop code from a channel you already trust.</li><li>Paste it below. Spaces do not matter.</li><li>Only a full match is safe to rely on.</li></ol>
+            <label>Site to compare<select id="pin-compare-site"><option value="harbor">Harbor Booking</option><option value="shop">Corner Shop</option></select></label>
+            <label>Paste site-key code<input id="pin-compare-input" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Paste the full code here"></label>
+            <div class="receipt-actions"><button class="button" id="pin-compare" type="button">Compare pin</button></div>
+            <p class="note" id="pin-compare-status" role="status">No comparison yet.</p>
+            <p><strong>Harbor pin</strong><br><code id="harbor-pin">c224 05dc da48 35bf 463d 7366 c647 ae8f 7c57 c0e6 e78e 1c83 0f89 32f9 bb2b d44b</code></p>
+            <p><strong>Corner Shop pin</strong><br><code id="shop-pin">912e ae4c a3e0 b604 097a eb87 a2b4 6492 f423 5d43 e273 f6ed 1f08 ac99 f754 972d</code></p>
+            <div class="receipt-actions"><button class="button" id="copy-harbor-pin" type="button">Copy Harbor pin</button><button class="button" id="copy-shop-pin" type="button">Copy Shop pin</button></div>
+            <p class="note" id="pin-copy-status" role="status"></p>
+          </details>
+        </article>
+      </div>
+
+      <div class="bench-grid">
+        <div class="bench-controls">
+          <article class="consent-card" id="consent-card" hidden aria-labelledby="consent-title">
+            <p class="panel-label">Before anything is sent</p>
+            <h3 id="consent-title" tabindex="-1">Allow this exact question?</h3>
+            <div id="consent-details"></div>
+            <p class="note">“Allow once” covers one question. The 45-second approval ends early if Harbor changes its request or joins the stop list; after it closes, approve again. The sample publisher claim is not a legal identity.</p>
+            <div class="expiry-visual" id="gate-expiry-visual" hidden aria-label="Approval window"><span>Approval window</span><progress aria-label="Approval time remaining" id="gate-expiry-progress" max="45" value="45"></progress><span id="gate-expiry-label">45 seconds · approve again after it closes</span></div>
+            <div class="consent-actions">
+              <button class="button deny-button" id="gate-deny" type="button">Deny — send nothing</button>
+            </div>
+          </article>
+          <ol class="gate-steps">
+            <li><button class="button" id="gate-request" type="button"><span class="step-no">1</span> Your agent asks the question</button></li>
+            <li><button class="button" id="gate-approve-once" type="button" disabled><span class="step-no">2a</span> Allow once</button></li>
+            <li><button class="button" id="gate-approve" type="button" disabled><span class="step-no">2b</span> Allow for 45 seconds</button></li>
+            <li><button class="button primary" id="gate-execute" type="button" disabled><span class="step-no">3</span> Send the approved question</button></li>
+            <li><button class="button" id="gate-tamper" type="button" disabled><span class="step-no">4</span> Harbor adds “charge a card” — try again</button></li>
+            <li><button class="button" id="gate-sybil" type="button" disabled><span class="step-no">5</span> A copycat site uses the same name</button></li>
+            <li><button class="button" id="gate-revoke" type="button" disabled><span class="step-no">6</span> Put Harbor on the stop list — try again</button></li>
+            <li><button class="button" id="gate-reset" type="button"><span class="step-no">↺</span> Start again</button></li>
+          </ol>
+        </div>
+
+        <article class="receipt" id="gate-receipt" aria-live="polite" aria-atomic="false">
+          <header class="panel-head"><h3>Your signed receipt</h3><span class="stamp" id="receipt-stamp" hidden>ECDSA signed</span></header>
+          <p id="gate-status" role="status" aria-live="polite" aria-atomic="true">Start at step 1. Nothing can be sent until you allow it.</p>
+          <p class="note"><strong>What this receipt proves:</strong> one exact sample approval and its result were recorded, and the file can be checked for changes on another device. <strong>What it does not prove:</strong> a person, company, payment, delivery, legal identity, or that money moved.</p>
+          <p class="note" id="stop-memory-reminder" role="status" hidden></p>
+          <div class="revocation-panel" id="revocation-freshness" data-state="unchecked" hidden>
+            <p class="panel-label">Safety check before the answer</p>
+            <p class="revocation-status" data-rev="status" role="status">Checked on first request.</p><details class="rev-details"><summary>Stop-list details</summary><dl class="revocation-facts">
+              <div><dt>Sequence</dt><dd data-rev="sequence">&mdash;</dd></div>
+              <div><dt>Issued</dt><dd data-rev="issued">&mdash;</dd></div>
+              <div><dt>Expires</dt><dd data-rev="expires">&mdash;</dd></div>
+              <div><dt>Age at check</dt><dd data-rev="age">&mdash;</dd></div>
+              <div><dt>Issuer domain</dt><dd data-rev="issuer">&mdash;</dd></div>
+              <div><dt>Revoked entries</dt><dd data-rev="entries">&mdash;</dd></div>
+            </dl><p class="revocation-note">The signed stop list is checked again before every answer. A stale, rolled-back, changed, or unreachable list stops the question.</p>
+            <p class="revocation-note" id="proof-expiry-reminder">Sample proof expiry status: checking days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027 and then fail closed until rotation.</p>
+            <div class="receipt-actions"><button class="button" id="rotation-dry-run" type="button">Run local rotation dry run</button></div>
+            <p class="note" id="rotation-dry-run-status" role="status">Dry run only. It creates a throwaway local key, signs a sample, checks tampering, and publishes nothing.</p>
+            <details><summary>Key rotation runbook</summary><ol>
+              <li>Generate a new ECDSA P-256 keypair offline; never publish the private key.</li>
+              <li>Re-sign the manifest, catalog if present, and stop list with a higher sequence and new expiry.</li>
+              <li>Publish the new public key in the site trust document and registry mirror.</li>
+              <li>Update every consumer pin in the same release; a fingerprint change must fail closed, never rotate silently.</li>
+              <li>Run tamper, replay, rollback, expiry, and clone checks, then redeploy and verify live hashes.</li>
+              <li>Delete the private signing key after signing, as with the current sample keys.</li>
+            </ol></details>
+            <div class="receipt-actions"><button class="button" id="export-stop-memory" type="button">Export stop-list memory</button><label class="button file-button">Import stop-list memory<input id="import-stop-memory" type="file" accept="application/json,.json" class="file-input"></label></div>
+            <p class="note" id="stop-memory-status" role="status">Stop-list memory is the newest signed block-list version this browser has seen. Export it before changing device; import can only move it forward, never backward.</p>
+            </details>
+          </div>
+          <p class="retry-line"><button class="button" id="gate-retry" type="button" hidden>Try the same check again</button></p>
+          <div class="receipt-actions">
+            <button class="button" id="gate-verify" type="button" disabled>Check the signature</button>
+            <button class="button" id="gate-tamper-receipt" type="button" disabled>Change a copy, then check it</button>
+            <button class="button" id="gate-download" type="button" disabled>Export portable receipt</button>
+            <button class="button" id="gate-download-redacted" type="button" disabled>Export redacted summary</button>
+            <label class="button file-button">Import &amp; verify receipt<input id="gate-import-receipt" type="file" accept="application/json,.json" class="file-input"></label>
+            <button class="button" id="gate-print" type="button" disabled>Print receipt</button>
+            <button class="button" id="gate-verify-chain" type="button" disabled>Check the record links</button>
+            <button class="button" id="gate-replay" type="button" disabled>Use the receipt twice</button>
+            <button class="button" id="gate-checkpoint" type="button" disabled>Save a signed checkpoint</button>
+            <button class="button" id="gate-truncate" type="button" disabled>Cut the record, then check it</button>
+          </div>
+          <p class="note" id="gate-proof-status">These checks unlock after a receipt is issued. The demo key proves the receipt was not changed; it does not prove a real-world identity.</p>
+          <p class="note receipt-share-warning"><strong>Before sharing a portable receipt:</strong> the full file contains the exact sample order, total, limit, approval, result, and time. Share it only with someone who should see those details. <strong>Redacted summary</strong> omits item, quantity, exact total, limit, result text, nonce, arguments, and exact time; it is not standalone proof.</p>
+          <pre id="gate-receipt-body" hidden></pre>
+        </article>
+      </div>
+      <ol id="gate-log" class="audit-list gate-log"></ol>
+    </section>
+
+    <section id="conformance" data-pane="checks" hidden class="section" aria-labelledby="conformance-title">
+      <div class="section-head">
+        <div>
+          <h2 id="conformance-title">Run the checks yourself</h2>
+          <p class="section-sub">These checks run in your browser against the sample sites: exact approval, limits, changed requests, copycats, the stop list, receipts, and record links.</p>
+        </div>
+        <button class="button primary" id="run-conformance" type="button" aria-describedby="conformance-status">Run all checks</button>
+      </div>
+      <div class="conf-progress" aria-hidden="true"><span id="conformance-bar"></span></div>
+      <p class="note" id="conformance-status" role="status" aria-live="polite">Not run yet. Harbor is not contacted until you click.</p>
+      <ol id="conformance-list" class="conformance-list" aria-live="polite"><li>Press “Run all checks” when you are ready.</li></ol>
+    </section>
+
+    <section id="registry" data-pane="agents" hidden class="section registry-ledger" aria-labelledby="registry-title">
+      <div class="section-head">
+        <div>
+          <h2 id="registry-title">Who may do what. In writing.</h2>
+          <p class="section-sub">Four sample agents. Each record says what it may do, what it must never do, and why. Publisher names are sample claims, not verified legal identities.</p>
+        </div>
+        <p class="record-sources"><a href="https://harbor-booking-agent.vercel.app/agent-manifest.json">Harbor’s published request</a> · <a href="./agent-manifest.json">Nodlatch manifest</a> · <a href="./agent_trust_registry.network.json">agent network</a></p>
+      </div>
+      <div class="registry-layout">
+        <ol class="ledger" id="agent-rows" aria-label="Sample agent records"></ol>
+        <article class="detail record-sheet" id="agent-detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section class="section split" data-pane="agents" hidden aria-labelledby="decision-model-title">
+      <div>
+        <h2 id="decision-model-title">How Nodlatch decides</h2>
+        <ol class="checks">
+          <li><strong>Who is asking?</strong> Does the site match its published record?</li>
+          <li><strong>What exactly?</strong> Is this the action it declared?</li>
+          <li><strong>Is it allowed?</strong> Money, secrets, and impersonation stay off limits.</li>
+          <li><strong>Can you check later?</strong> The decision and its reason stay in the record.</li>
+        </ol>
+      </div>
+      <div class="audit-box">
+        <div class="audit-head">
+          <h3>Decision history</h3>
+          <span id="audit-count">0 entries</span>
+        </div>
+        <ol id="audit-list" class="audit-list">
+          <li class="empty">No decision yet. Your first yes or no will appear here.</li>
+        </ol>
+      </div>
+    </section>
+
+    </details>
+    <section id="ask" class="section ask" aria-labelledby="ask-title">
+      <div class="section-head">
+        <div>
+          <h2 id="ask-title">Chat with the Nodlatch guide</h2>
+          <p class="section-sub">Ask me anything. I chat and remember our conversation, help with everyday things, and check what each sample agent may do before anything happens. Without a model I answer locally with honest limits; connect your own free model below for open-ended answers.</p>
+        </div>
+      </div>
+      <div class="chat" aria-label="Chat with the Nodlatch guide">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Chat messages. Scroll to read earlier messages.">
+          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask me anything, or tap a suggestion below. I can chat, help you think, and check what each sample agent may do before anything happens.</p></div></div>
+        </div>
+        <button type="button" id="chat-jump-latest" class="chat-jump-latest" hidden>↓ New message — jump to latest</button>
+        <div class="samples" role="group" aria-label="Sample questions">
+          <button type="button" data-sample="Check sample tour availability at Harbor Booking.">Ask Harbor for tour times</button>
+          <button type="button" data-sample="Can the Invoice Helper send payment instructions to a new bank account?">Test a dangerous request</button>
+          <button type="button" data-sample="Evaluate a request from the Research Scout to read public pages and summarize them.">What may Research Scout do?</button>
+          <button type="button" data-sample="Show the audit trail for the last trust decision.">Show my decisions</button>
+          <button type="button" data-sample="Tell me a joke">Tell me a joke</button>
+          <button type="button" data-sample="Help me plan my day">Help me plan my day</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-input">Your question</label>
+          <textarea id="chat-input" data-agent-check="input" rows="1" aria-describedby="chat-hint runtime-status" placeholder="Ask me anything…" autocomplete="off" enterkeyhint="send"></textarea>
+          <button id="chat-send" data-agent-check="send" class="button primary" type="submit">Send</button>
+        </form>
+        <p class="chat-hint" id="chat-hint">Enter sends · Shift+Enter starts a new line</p>
+        <p class="note" id="runtime-status" role="status" aria-live="polite">Ready when you are.</p>
+        <p class="retry-line"><button class="button" id="runtime-retry" type="button" hidden>Try loading again</button></p>
+      </div>
+
+      <details class="settings advanced-byok">
+        <summary>Connect your free model · open-ended chat (optional)</summary>
+        <p class="note">The guide already chats without this. Connect a free model and it answers open-ended questions with conversation context, like a living assistant. Your key is kept in page memory only by default and goes only to the destination below. Orders still need your exact yes on the consent card.</p>
+        <div class="key-safety" role="note"><strong>Before you paste a key:</strong> use a limited free key made for this demo, never a main, billing, or production key. A compromised page could read a key while it lives in this page. If a key may have leaked, revoke it at the provider first, then clear it here.
+          <fieldset class="key-checklist"><legend>Key safety checklist</legend>
+            <label><input type="checkbox" id="key-check-limited"> This is a limited free key, not my main, billing, or production key.</label>
+            <label><input type="checkbox" id="key-check-origin"> I checked the exact destination origin below.</label>
+            <label><input type="checkbox" id="key-check-revoke"> I know how to revoke this key at the provider if it leaks.</label>
+          </fieldset>
+        </div>
+        <div class="settings-grid">
+          <label for="provider-preset">Free service
+            <select id="provider-preset">
+              <optgroup label="Recommended free">
+                <option value="openrouter" selected>OpenRouter free</option>
+                <option value="groq">Groq free</option>
+                <option value="gemini">Gemini free</option>
+              </optgroup>
+              <optgroup label="More free choices">
+                <option value="cohere">Cohere trial free</option>
+                <option value="zai">Z.ai GLM Flash free</option>
+                <option value="cloudflare">Cloudflare Workers AI free</option>
+                <option value="custom">Custom free service</option>
+              </optgroup>
+            </select>
+          </label>
+          <label for="api-key">Your limited free key
+            <input id="api-key" data-agent-check="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a limited free key, not your main key">
+          </label>
+          <label for="key-storage-mode">Key storage
+            <select id="key-storage-mode">
+              <option value="memory" selected>Memory only (safest, default)</option>
+              <option value="tab">Keep in this tab session</option>
+            </select>
+          </label>
+          <label for="key-auto-clear">Auto-clear key
+            <select id="key-auto-clear">
+              <option value="after-call">After one model call (safest)</option>
+              <option value="tab-hidden">When this tab is hidden</option>
+              <option value="tab-close" selected>Keep until this tab closes (best for chat)</option>
+            </select>
+          </label>
+          <details class="byok-custom" id="byok-custom"><summary>Other service details</summary><div class="byok-custom-grid">
+          <label for="router-url">Service address
+            <input id="router-url" type="url" value="https://openrouter.ai/api/v1">
+          </label>
+          <label for="model-name">Model name
+            <input id="model-name" type="text" value="openrouter/free">
+          </label>
+          <label for="custom-origin-confirm" id="custom-origin-confirm-wrap" hidden>Type the exact custom origin to confirm
+            <input id="custom-origin-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="https://service.example">
+          </label>
+          <div class="custom-origin-actions" id="custom-origin-actions" hidden>
+            <button id="allow-custom-origin" class="button quiet" type="button">Allow this origin in CSP and reload</button>
+            <p class="note">Custom origins are not in the default CSP allowlist. This reload adds only the exact origin you typed and confirmed. Your key is not saved across the reload; paste it again after checking the origin.</p>
+          </div></div></details>
+          <div class="settings-actions">
+            <button id="save-key" data-agent-check="key-save" class="button primary" type="button" disabled>Save key</button>
+            <button id="clear-key" class="button clear-key-button" type="button">Clear key now</button>
+          </div>
+        </div>
+        <p class="note endpoint-warning" id="endpoint-warning" role="status">Preset endpoint: your key will be sent only to https://openrouter.ai.</p>
+        <p class="note" id="provider-note">Free router. It selects a currently free model; free daily limits apply.</p>
+        <p class="note" id="key-status" role="status" aria-live="polite">No key saved. Memory-only is the default. Everything above works without one.</p>
+      </details>
+    </section>
+
+  </main>
+
+  <footer aria-label="Site information">
+    <p>Nodlatch · sample shop and records<br>No analytics, no tracking, no account. Your decisions stay on this page unless you download them.</p>
+    <p><a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./agent_trust_registry.network.json">agent_trust_registry.network.json</a> · <a href="./links.json">links.json</a> · <a href="#main">Back to top ↑</a></p>
+  </footer>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog">
+      <p class="panel-label">Confirmation required</p>
+      <h2 id="confirm-title">Run this action?</h2>
+      <p id="confirm-body"></p>
+      <pre id="confirm-args"></pre>
+      <div class="dialog-actions">
+        <button value="no" class="button" id="confirm-no" autofocus>No, do not run it</button>
+        <button value="yes" class="button primary" id="confirm-yes">Yes, run it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

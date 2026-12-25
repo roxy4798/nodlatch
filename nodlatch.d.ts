@@ -1,4 +1,4 @@
-// Nodlatch 0.2.1 type declarations. npm: nodlatch · github.com/roxy4798/nodlatch
+// Nodlatch 0.2.1 type declarations (local copy; not published to npm).
 export const NODLATCH_VERSION: "0.2.1";
 
 export type NodlatchErrorCode =

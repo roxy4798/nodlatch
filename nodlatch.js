@@ -1,4 +1,4 @@
-// Nodlatch public module. Version 0.2.1. npm: nodlatch · Source: github.com/roxy4798/nodlatch (MIT).
+// Nodlatch public module. Version 0.2.1 (local; not published to npm).
 //
 // One import for a site that wants exact, revocable approval before an
 // agent calls another site. Copy this file plus adopt-trust-gate.js,

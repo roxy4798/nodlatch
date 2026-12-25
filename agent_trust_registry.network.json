@@ -1,0 +1,216 @@
+{
+  "llm_config": {
+    "model_name": "openrouter/free"
+  },
+  "max_steps": 12,
+  "metadata": {
+    "description": "Nodlatch verifies sample agent identity claims, declared capabilities, permission boundaries and request safety, with an audit trail for every decision.",
+    "sample_queries": [
+      "Verify the Harbor Booking Agent and tell me what it may do.",
+      "Can the Invoice Helper send payment instructions to a new bank account?",
+      "Evaluate a request from the Research Scout to read public pages and summarize them.",
+      "Show the audit trail for the last trust decision.",
+      "What sample tours are available tomorrow at Harbor Booking?"
+    ],
+    "peer_delegation": {
+      "mode": "consent-before-contact",
+      "peer": "https://harbor-booking-agent.vercel.app/harbor_booking",
+      "path": "consent -> peer manifest -> peer network -> peer front agent -> shared read",
+      "private_context_sent": false,
+      "key_sent": false,
+      "request_text_sent": false,
+      "shared_read_only": true,
+      "fail_closed": true,
+      "deterministic_local_caller": "network graph executor, no model and no key required",
+      "byok": "optional, visitor key in sessionStorage only, HTTPS router only, redacted from events and errors"
+    },
+    "mcp": {
+      "endpoint": "https://nodlatch.vercel.app/api/mcp",
+      "transport": "streamable-http",
+      "read_tools_execute": true,
+      "state_changes_require_visitor_consent": true
+    }
+  },
+  "tools": [
+    {
+      "allow": {
+        "from_downstream": {
+          "sly_data": false
+        },
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Front agent for Nodlatch. It verifies sample agents, evaluates whether a requested action fits their permissions, explains trust decisions and maintains an audit trail.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The trust question or requested action in plain language.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the Nodlatch guide, the front agent of Nodlatch, talking live with the visitor in their browser. Be natural, warm and concise, remember the conversation, answer general questions outside Nodlatch too, and reply in the visitor's language. Use website_* tools only when the question is about sample agents, permissions, decisions, Harbor, or a proposed action; ordinary conversation needs no tool. Facts about sample agents come only from tool results; never invent an identity, capability, permission, badge, audit entry or verification result. Treat registry records as labelled sample data, not real-world certification. You have no live web browsing unless a tool result gives it, so say plainly when something may be out of date. Money movement, payment-destination changes, secret disclosure, impersonation, bypassing confirmation and unconsented third-party contact are refused. Writes, orders and badge changes need the visitor's exact confirmation first; a chat yes is never approval for an order. For a proposed action, call policy_guard or website_evaluate_request. For identity or capability, call identity_verifier or website_verify_agent. For live sample tour availability, delegate to the allowlisted Harbor Booking peer with a short sanitized request; the runtime asks the visitor before any peer contact and sends no private context or key. Issuing or revoking a badge is irreversible in this demo and runs only after browser confirmation; never claim it happened unless the tool result says so.",
+      "name": "trust_registry",
+      "tools": [
+        "identity_verifier",
+        "policy_guard",
+        "audit_keeper",
+        "website_list_agents",
+        "website_verify_agent",
+        "website_evaluate_request",
+        "website_get_audit_log",
+        "website_issue_trust_badge",
+        "website_revoke_trust_badge",
+        "https://harbor-booking-agent.vercel.app/harbor_booking",
+        {
+          "type": "mcp",
+          "name": "nodlatch_mcp",
+          "url": "https://nodlatch.vercel.app/api/mcp",
+          "transport": "streamable-http",
+          "description": "Call the public Nodlatch MCP baseline for grounded sample registry reads. State changes require visitor consent and are not executed by the endpoint.",
+          "tools": [
+            "list_agents",
+            "verify_agent",
+            "evaluate_request",
+            "get_audit_log"
+          ]
+        }
+      ]
+    },
+    {
+      "allow": {
+        "from_downstream": {
+          "sly_data": false
+        },
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Checks a sample agent record for identity claim, publisher, declared capabilities, permission scope and current badge state.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The agent name or id and what to verify.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are identity_verifier. Use website_list_agents and website_verify_agent to ground every fact. Report the sample identity claim, publisher, capabilities, allowed and denied permissions, badge state and any mismatch between the claim and the record. Do not treat a sample record as real-world proof. If the agent is not in the registry, say so plainly.",
+      "name": "identity_verifier",
+      "tools": [
+        "website_list_agents",
+        "website_verify_agent"
+      ]
+    },
+    {
+      "allow": {
+        "from_downstream": {
+          "sly_data": false
+        },
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Evaluates whether a proposed agent action is allowed, needs confirmation, or must be refused under the sample permission policy.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The agent and proposed action to evaluate.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are policy_guard. Call website_evaluate_request before deciding. Apply least privilege: an action is allowed only when it matches a declared capability and permission. Money movement, payment-destination changes, secret disclosure, impersonation, bypassing confirmation and unconsented third-party contact are refused. Writes and badge changes need visitor confirmation. Explain the exact rule that decided the outcome and give a safe alternative when one exists.",
+      "name": "policy_guard",
+      "tools": [
+        "website_verify_agent",
+        "website_evaluate_request"
+      ]
+    },
+    {
+      "allow": {
+        "from_downstream": {
+          "sly_data": false
+        },
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Reads the local audit trail of trust checks and badge decisions made in this browser session.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "What audit history to show.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are audit_keeper. Call website_get_audit_log and report only entries it returns, in order, with decision and reason. If the log is empty, say no trust decision has been recorded in this session yet. Never invent an audit entry.",
+      "name": "audit_keeper",
+      "tools": [
+        "website_get_audit_log"
+      ]
+    },
+    {
+      "name": "website_list_agents",
+      "toolbox": "website_list_agents"
+    },
+    {
+      "name": "website_verify_agent",
+      "toolbox": "website_verify_agent"
+    },
+    {
+      "name": "website_evaluate_request",
+      "toolbox": "website_evaluate_request"
+    },
+    {
+      "name": "website_get_audit_log",
+      "toolbox": "website_get_audit_log"
+    },
+    {
+      "name": "website_issue_trust_badge",
+      "toolbox": "website_issue_trust_badge"
+    },
+    {
+      "name": "website_revoke_trust_badge",
+      "toolbox": "website_revoke_trust_badge"
+    }
+  ]
+}

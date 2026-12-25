@@ -44,7 +44,9 @@ export const SHOP_CAPABILITY_POLICY = {
   "place a sample grocery order": {
     arguments: {
       item: { type: "string", pattern: "^[a-z][a-z ]{1,30}$", required: true },
-      quantity: { type: "integer", minimum: 1, maximum: 3, required: true },
+      quantity: { type: "integer", minimum: 1, maximum: 5, required: true },
+      unitPriceCents: { type: "integer", minimum: 1, maximum: 2500 },
+      custom: { type: "integer", minimum: 0, maximum: 1 },
       totalCents: { type: "integer", minimum: 1, maximum: 2500, required: true },
       limitCents: { type: "integer", minimum: 100, maximum: 2500, required: true }
     },
@@ -82,7 +84,7 @@ export const SHOP_ORIGIN = "https://nodlatch-shop.vercel.app";
 export const SHOP_PUBLISHER_PIN = {
   origin: SHOP_ORIGIN,
   publisher: "Corner Shop (sample)",
-  keyFingerprint: "d979084c960692f843d3a5405243abad2f873f358e851281589d54b779597001"
+  keyFingerprint: "912eae4ca3e0b604097aeb87a2b46492f4235d43e273f6ed1f08ac99f754972d"
 };
 export const PROOF_EXPIRY_REMINDER = {
   expiresAt: "2027-03-01T00:00:00Z",
@@ -772,7 +774,7 @@ export async function requestCapability(state, manifest, capability, args = { da
   return snapshotExact(request);
 }
 
-export const APPROVAL_TTL_MS = 90 * 1000;
+export const APPROVAL_TTL_MS = 45 * 1000;
 // Step 2: visitor approves the exact request. Approval is bound to
 // capability + origin + publisher + digest. Every call re-checks the pin.
 export async function approveExact(state, request, mode = "capability") {

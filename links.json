@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "agent_trust_registry": {
+      "harbor_booking": "https://harbor-booking-agent.vercel.app/harbor_booking"
+    }
+  }
+}

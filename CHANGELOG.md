@@ -1,8 +1,16 @@
 # Changelog
 
-npm package `nodlatch`, source github.com/roxy4798/nodlatch.
-Versions follow semver intent: error codes keep their meaning within
-a major version.
+Local versioning only. Nodlatch is not published to npm and no public
+repository release is claimed. Versions follow semver intent: error
+codes keep their meaning within a major version.
+
+## Unreleased — state resilience
+
+- Refresh recovery restores consent/paused/unknown/receipt context in the
+  same tab session for 10 minutes; approval is never restored.
+- Multi-tab pattern/rule sync notice, corrupt/full/private storage
+  fallback, clock-skew warning, offline/retry consistency, background
+  resume expiry check, gentle expiry warning, and double-click race lock.
 
 ## 0.2.1 — 2026-12-25
 
@@ -17,8 +25,8 @@ a major version.
 - Timed scripted quickstart walkthrough
   (`quickstart-walkthrough.mjs`), honestly labelled not a first-time
   human developer trial.
-- Publish-readiness checklist and feedback template prepared;
-  0.2.1 released as the first public SDK package and repository.
+- Local draft publish-readiness approval checklist and feedback
+  template; package remains private, nothing published.
 
 ## 0.2.0 — 2026-12-25
 

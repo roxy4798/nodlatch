@@ -1,0 +1,12 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "networks": [
+    {
+      "name": "agent_trust_registry",
+      "front_man": "trust_registry",
+      "manifest": "https://nodlatch.vercel.app/agent-manifest.json",
+      "network": "https://nodlatch.vercel.app/agent_trust_registry.network.json",
+      "links": "https://nodlatch.vercel.app/links.json"
+    }
+  ]
+}
