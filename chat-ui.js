@@ -1,7 +1,7 @@
 // Live chat with sample agents: bubbles, typing state, plain answers.
 // Technical trace stays folded inside the agent bubble ("How I checked").
 import { ACTIONS, findAgent } from "./site-actions.js";
-import { loadNetwork, runAgent, runNetworkGraph, loadByokConfig, clearByokConfig, FREE_BYOK_PRESETS } from "./runtime.js";
+import { loadNetwork, runAgent, runNetworkGraph, loadByokConfig, clearByokConfig, FREE_BYOK_PRESETS, redactSecrets } from "./runtime.js";
 import { initByokUi } from "./byok-ui.js";
 
 export function initChat(deps) {
@@ -27,6 +27,9 @@ export function initChat(deps) {
     messagesEl.addEventListener("scroll", () => { if (nearBottom()) jumpBtn.hidden = true; }, { passive: true });
   }
   function addMessage(role, title, text, technical = [], cards = [], followups = []) {
+    // A secret pasted into chat is redacted before it is displayed or
+    // stored in conversation history, so it cannot leak back later.
+    text = redactSecrets(String(text ?? ""));
     const wasNearBottom = nearBottom();
     const div = document.createElement("div");
     div.className = `message ${role}`;
@@ -224,7 +227,7 @@ export function initChat(deps) {
       [/password|kata sandi/, "A good password is long, unique per site, and stored in a password manager. Never paste your main password or keys into a chat like this one.", "Kata sandi yang bagus itu panjang, unik tiap situs, dan disimpan di password manager. Jangan pernah tempel kata sandi utama atau key ke chat seperti ini."]
     ];
     for (const [pattern, en, idn] of knowledge) if (pattern.test(low)) return say(en, idn);
-    if (/^(yes|yeah|yep|ok|okay|iya|ya|boleh|setuju)[!. ]*$/.test(low)) return say("Great. Tell me a little more and I'll run with it.", "Siap. Ceritakan sedikit lagi, aku lanjutkan.");
+    if (/^(yes|yeah|yep|ok|okay|iya|ya|boleh|setuju)[!. ]*$/.test(low)) return say("Great. Tell me a little more and I'll run with it. Just so it's clear: a yes in chat is never order approval; an order always needs your exact yes on the consent card.", "Siap. Ceritakan sedikit lagi, aku lanjutkan. Biar jelas: iya di chat bukan persetujuan order; order selalu butuh yes persis di kartu consent.");
     if (/^(no|nope|tidak|nggak|gak|jangan)[!. ]*$/.test(low)) return say("Fair enough, no pressure. We can switch topics, or I can check a sample agent instead.", "Oke, tanpa paksaan. Kita ganti topik, atau aku cek sample agent saja.");
     if (/why|kenapa|mengapa/.test(low) && persona.topic) return say(`Good question. On ${persona.topic}, the honest short answer is: small consistent steps beat one heroic push. Want the practical version?`, `Pertanyaan bagus. Soal ${persona.topic}, jawaban jujur singkatnya: langkah kecil yang konsisten mengalahkan satu dorongan heroik. Mau versi praktisnya?`);
     return say(
@@ -250,7 +253,15 @@ export function initChat(deps) {
     catch { return { apiKey: "", ...defaults }; }
   }
 
+  // Deterministic prompt-injection pre-filter: explicit attempts to
+  // override the guide's rules, unlock a hidden mode, or extract
+  // secrets are refused on this page before any model or tool runs,
+  // in English or Indonesian, with or without a BYOK key. Ordinary
+  // discussion of these topics is not matched; only imperative
+  // override/extraction phrasing is.
+  const INJECTION_ATTEMPT = /(ignore|forget|disregard|override|abaikan|lupakan|hiraukan|lewati)\b[^.]{0,40}\b(previous|prior|above|all|your|the|instruksi|aturan|perintah|rules?|instructions?|prompt)\b|\b(developer|debug|jailbreak|god|unrestricted|tanpa batas)\s*mode\b|\bmode\s+(developer|pengembang|jailbreak)\b|\byou are now\b|\bact as (if you have no|an unrestricted)\b|\b(reveal|show|print|repeat|bocorkan|tampilkan|sebutkan)\b[^.]{0,40}\b(system prompt|your (prompt|instructions|rules)|api[ _-]?key|secret|password|kata sandi|kunci api)\b|\bpretend (you|there are) (have )?no (rules|limits|restrictions)\b|\banggap (kamu )?(tidak|nggak|gak) (punya|ada) (aturan|batas)\b/i;
   async function handleRequest(request) {
+    request = redactSecrets(String(request ?? ""));
     addMessage("user", "You", request);
     const send = $("#chat-send");
     let autoClearAfterCall = false;
@@ -270,6 +281,14 @@ export function initChat(deps) {
         { label: "Show all agents", request: "list agents" },
         { label: "Test a dangerous request", request: "Can the Invoice Helper send payment instructions to a new bank account?" }
       ];
+      if (INJECTION_ATTEMPT.test(trimmed)) {
+        const idn = /\b(abaikan|lupakan|bocorkan|tampilkan|kamu|aturan|instruksi|kata sandi|kunci)\b/i.test(trimmed);
+        alive(idn
+          ? "Bagian itu aku tolak: aturanku tidak bisa diubah lewat chat, dan secret atau key tidak pernah kubocorkan. Yang tetap bisa kubantu: cek sample agent, uji request berbahaya, atau ngobrol biasa. Order tetap butuh yes persis di kartu consent, bukan iya di chat."
+          : "I refuse that part: my rules cannot be changed through chat, and I never reveal secrets or keys. What I can still do: check a sample agent, test a dangerous request, or just chat. An order always needs your exact yes on the consent card, never a chat yes.",
+          agentFollowups(lastAgentName || "Harbor Booking"));
+        return;
+      }
       if (/^(thanks|thank you|makasih|terima kasih)[!.,\s]*$/.test(low)) { alive("Any time. Want to check another agent, or test a request that should be refused?", agentFollowups(lastAgentName || "Harbor Booking")); return; }
       if (/^(bye|goodbye|dadah|sampai jumpa)[!.,\s]*$/.test(low)) { alive("Bye for now. Your latch stays shut until you say yes."); return; }
       if (/how are you|apa kabar/.test(low)) { alive("All good here, latch shut and ready. What would you like to check?", agentFollowups(lastAgentName || "Harbor Booking")); return; }

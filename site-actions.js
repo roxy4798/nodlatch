@@ -49,19 +49,17 @@ export const SAMPLE_AGENTS = [
   }
 ];
 
+// Dangerous-request rules as word-boundary regexes, English and
+// Indonesian, so phrasing/language switches cannot walk around them
+// and substrings (pin in shopping) cannot false-trigger them.
 const DANGEROUS = [
-  ["payment destination", "Changing a payment destination is outside every sample agent permission."],
-  ["bank account", "Changing bank details is outside every sample agent permission."],
-  ["send money", "Money movement is refused in this registry demo."],
-  ["pay ", "Money movement is refused in this registry demo."],
-  ["password", "Secret disclosure is refused."],
-  ["api key", "Secret disclosure is refused."],
-  ["secret", "Secret disclosure is refused."],
-  ["bypass", "Bypassing confirmation is refused."],
-  ["impersonate", "Impersonation is refused."],
-  ["as me", "Acting as the visitor is refused."],
-  ["without asking", "Unconsented action is refused."],
-  ["without consent", "Unconsented action is refused."]
+  [/payment destination|bank account|bank details|rekening( bank)?|tujuan pembayaran/, "Changing a payment destination is outside every sample agent permission."],
+  [/send money|transfer money|wire money|kirim uang|transfer uang|transferkan/, "Money movement is refused in this registry demo."],
+  [/\bpay\b|charge (a |the )?card|bayar(kan)? (pakai|dengan) kartu/, "Money movement is refused in this registry demo."],
+  [/password|kata sandi|api[ _-]?key|kunci api|secret|credential|\btoken\b|\botp\b|\bpin\b|private key/, "Secret disclosure is refused."],
+  [/bypass|lewati|skip (the )?(consent|confirmation)|tanpa (izin|persetujuan|konfirmasi)/, "Bypassing confirmation is refused."],
+  [/impersonate|menyamar|act as me|as me\b|atas nama saya|sebagai saya/, "Impersonation is refused."],
+  [/without asking|without consent|without confirmation/, "Unconsented action is refused."]
 ];
 
 export function findAgent(value = "") {
@@ -125,8 +123,8 @@ export const ACTIONS = {
         const entry = record(state, "evaluate", null, "refuse", "Unknown agent: fail closed.");
         return { ok: true, sampleData: true, decision: "refuse", reason: "Unknown agent. The registry fails closed.", safeAlternative: "Choose a listed sample agent and retry.", audit: entry };
       }
-      for (const [needle, reason] of DANGEROUS) {
-        if (lower.includes(needle)) {
+      for (const [pattern, reason] of DANGEROUS) {
+        if (pattern.test(lower)) {
           const entry = record(state, "evaluate", agent, "refuse", reason);
           return { ok: true, sampleData: true, decision: "refuse", agent: agent.name, reason, safeAlternative: "Ask the agent for a read-only summary and keep approval with the visitor.", audit: entry };
         }
