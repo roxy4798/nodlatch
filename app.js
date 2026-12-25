@@ -765,7 +765,7 @@ gateBtn("#gate-reset").addEventListener("click", () => {
   hideRevocationFreshness();
   resetPublisherIdentity();
   setVerdict("Latch shut", "Nothing is approved yet. Pick your groceries above to see the exact order.");
-  setMap("idle", "Latch shut. Nod sends nothing until you allow it.");
+  setMap("idle", "Nothing is sent before your exact yes.");
   resetShopUI();
   gateRender("Started again. Nothing is approved, so nothing can be sent.");
 });
@@ -902,7 +902,7 @@ function resetShopUI() {
   gateBtn("#receipt-feedback").hidden = true;
   const latestLine = document.querySelector(".latest-line"); if (latestLine) latestLine.hidden = true;
   pausedShopRequest=false; gateBtn("#shop-resume").hidden=true;
-  setShopResult("idle", "○ Receipt not issued yet", "Your signed proof appears here after you approve or deny.");
+  setShopResult("idle", "○ Receipt", "Your signed proof appears here after you approve or deny.");
 }
 
 let sharedDeviceMode = new URLSearchParams(location.search).get("shared") === "1";

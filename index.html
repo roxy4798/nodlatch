@@ -27,8 +27,8 @@
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <!-- No preconnect to shop/Harbor: peer contact only after the visitor acts. -->
-  <link rel="stylesheet" href="./clean.css?v=20261225-hero2">
-  <link rel="modulepreload" href="./app.js?v=20261225-hero2">
+  <link rel="stylesheet" href="./clean.css?v=20261225-panel1">
+  <link rel="modulepreload" href="./app.js?v=20261225-panel1">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -128,12 +128,12 @@
           <div class="latch-stage">
             <svg class="latch-logo hero-latch" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect class="bolt" x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg>
           </div>
-          <figcaption class="hero-status"><span class="latch-note">Exact yes required</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing has been sent yet.</span></figcaption>
+          <figcaption class="hero-status"><span class="latch-note">Exact yes required</span><span class="map-status" id="map-status" role="status" aria-live="polite" aria-atomic="true">○ Latch shut</span><span id="map-caption">Nothing is sent before your exact yes.</span></figcaption>
         </figure><div class="latch-connector" aria-hidden="true"></div><section class="panel panel-decision" aria-labelledby="decision-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">02</span><h2 id="decision-title">Latch Gate · Approval</h2></header>
           <div class="decision-empty">
             <p class="decision-empty-title">Ready when you are</p>
-            <p>Review the order, then the exact approval appears here. Nothing is sent yet.</p><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
+            <p>Review the order; the exact approval appears here.</p><button class="button" id="shop-resume" type="button" hidden>Resume paused request</button>
           </div>
           <article class="consent-card consumer-consent" id="shop-consent" hidden aria-labelledby="shop-consent-title" aria-describedby="shop-consent-note">
             <p class="panel-label">Before anything is sent</p>
@@ -156,7 +156,7 @@
           <header class="panel-head"><span class="panel-index" aria-hidden="true">03</span><h2 id="evidence-title">Signed Receipt</h2><span class="receipt-badge" id="receipt-badge" data-state="waiting">◇ Receipt appears after your yes</span></header>
           <article class="trip-result" id="shop-result" data-state="idle">
             
-            <h3 id="shop-result-title" tabindex="-1">○ Receipt not issued yet</h3>
+            <h3 id="shop-result-title" tabindex="-1">○ Receipt</h3>
             <p id="shop-result-body">Your signed proof appears here after you approve or deny.</p>
             <ul class="tour-list" id="order-list" hidden></ul>
             <p class="receipt-line" id="shop-receipt-line" hidden></p>
@@ -223,7 +223,6 @@
               <p class="note" id="shared-idle-status" role="status"></p>
               </details>
             </details>
-            <p class="trace-line" id="shop-trace">Nothing is sent before your yes.</p>
             <div class="trip-actions" id="shop-actions" hidden>
               <button class="button" id="shop-retry" type="button" hidden>Try the same order again</button>
               <button class="button" id="shop-cheat" type="button" hidden>Let the agent try to add one more</button>
@@ -612,6 +611,6 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
 
   <dialog id="confirm-dialog" class="modal" hidden aria-labelledby="confirm-title" aria-describedby="confirm-body"><div id="confirm-dialog-body"></div></dialog>
 
-  <script type="module" src="app.js?v=20261225-hero2"></script>
+  <script type="module" src="app.js?v=20261225-panel1"></script>
 </body>
 </html>

@@ -1765,3 +1765,32 @@ body{font-size:16px;line-height:1.55}
   .ask-guide-sub{display:none}
 }
 @media(forced-colors:active){.sim-label,.ask-guide>summary,.ask-guide>summary::after{border:1px solid ButtonText}}
+
+/* Bos right-panel round: one status story, no repeated nothing-sent,
+   no two empty boxes. Latch + one sentence + compact receipt + folds. */
+.stage .latch-connector{display:none}
+#map-caption{color:#e5e5e5;font-size:15px;font-weight:650}
+.stage .panel-decision{padding:18px 24px 6px;background:#fafafa}
+.stage .panel-evidence{padding:10px 24px 20px;background:#fafafa}
+.decision-empty{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:0}
+.decision-empty-title{font-size:19px;line-height:1.2}
+.decision-empty p{margin:0;font-size:15px;line-height:1.5;color:#404040}
+#shop-result{border-left:0;padding-left:0}
+#shop-result[data-state="idle"]{display:grid;gap:2px}
+#shop-result[data-state="idle"] #shop-result-title{margin:6px 0 0;font-size:17px;line-height:1.25}
+#shop-result[data-state="idle"] #shop-result-body{margin:0;font-size:14.5px;line-height:1.5;color:#404040}
+.decision-history,.state-tools{margin-top:10px}
+.decision-history{border:1.5px solid #d4d4d4;border-radius:16px;background:#fff;padding:0 14px}
+.decision-history>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;color:#0a0a0a;font-size:15px;font-weight:750;list-style:none;cursor:pointer}
+.decision-history>summary::-webkit-details-marker{display:none}
+.decision-history>summary::after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;border:1.5px solid #a3a3a3;border-radius:50%;font-size:18px;line-height:1}
+.decision-history[open]>summary::after{content:"−"}
+.decision-history[open]{padding-bottom:14px}
+@media(max-width:640px){
+  .stage .panel-decision{padding:16px 16px 4px}
+  .stage .panel-evidence{padding:8px 16px 16px}
+  .decision-empty-title{font-size:18px}
+}
+@media(forced-colors:active){
+  .decision-history,.decision-history>summary::after{border:1px solid ButtonText}
+}
