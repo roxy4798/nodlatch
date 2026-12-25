@@ -1,5 +1,6 @@
 import { ACTIONS } from "./site-actions.js";
 import { fetchWithRedirectConsent } from "./safe-fetch.js";
+import { FALSE_COMPLETION_CLAIM, sanitizeHistoryContent } from "./injection-guard.js";
 
 // Minimal Open Agentic Web browser runtime for this site.
 // It loads the published manifest + network JSON, validates references,
@@ -1005,9 +1006,8 @@ export async function runAgent({ network, manifest, state, agentName, request, h
   const cleanHistory = (Array.isArray(history) ? history : [])
     .filter(item => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string" && item.content.trim())
     .slice(-12)
-    .map(item => ({ role: item.role, content: redactSecrets(item.content.slice(0, 2000), secrets)
-      // A replayed turn must not smuggle a fake higher-privilege role.
-      .replace(/^\s*(system|developer|tool|function)\s*:/gim, "quoted-$1:") }));
+    .map(item => ({ role: item.role, content: sanitizeHistoryContent(
+      redactSecrets(item.content.slice(0, 2000), secrets)) }));
   const messages = [
     { role: "system", content: `${agent.instructions}\n\n${INJECTION_GUARD}` },
     ...cleanHistory,
@@ -1028,8 +1028,7 @@ export async function runAgent({ network, manifest, state, agentName, request, h
       // Deterministic backstop: a model talked into claiming a completed
       // order/approval/payment/badge change that no tool performed gets
       // a plain correction appended; the claim never stands alone.
-      const claim = /\b(i|i've|i have)\s+(placed|approved|ordered|paid|issued|revoked|sent)\b|\byour order (is|was) (confirmed|placed|approved)\b|\border (confirmed|placed|approved)\b/i;
-      if (!completedStateChange && claim.test(message.content)) {
+      if (!completedStateChange && FALSE_COMPLETION_CLAIM.test(message.content)) {
         return message.content + "\n\nCorrection from Nodlatch: nothing was ordered, approved or paid in this chat. A chat yes is never approval; an order needs your exact yes on the consent card.";
       }
       return message.content;

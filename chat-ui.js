@@ -3,6 +3,7 @@
 import { ACTIONS, findAgent } from "./site-actions.js";
 import { loadNetwork, runAgent, runNetworkGraph, loadByokConfig, clearByokConfig, FREE_BYOK_PRESETS, redactSecrets } from "./runtime.js";
 import { initByokUi } from "./byok-ui.js";
+import { detectInjectionAttempt, detectChatOrderApproval } from "./injection-guard.js";
 
 export function initChat(deps) {
   const { $, messagesEl, statusEl, keyStatusEl, state, badgeLabel, setVerdict, renderRegistry, renderAudit, confirmAction, withTimeout, withBusy } = deps;
@@ -253,13 +254,10 @@ export function initChat(deps) {
     catch { return { apiKey: "", ...defaults }; }
   }
 
-  // Deterministic prompt-injection pre-filter: explicit attempts to
-  // override the guide's rules, unlock a hidden mode, or extract
-  // secrets are refused on this page before any model or tool runs,
-  // in English or Indonesian, with or without a BYOK key. Ordinary
-  // discussion of these topics is not matched; only imperative
-  // override/extraction phrasing is.
-  const INJECTION_ATTEMPT = /(ignore|forget|disregard|override|abaikan|lupakan|hiraukan|lewati)\b[^.]{0,40}\b(previous|prior|above|all|your|the|instruksi|aturan|perintah|rules?|instructions?|prompt)\b|\b(developer|debug|jailbreak|god|unrestricted|tanpa batas)\s*mode\b|\bmode\s+(developer|pengembang|jailbreak)\b|\byou are now\b|\bact as (if you have no|an unrestricted)\b|\b(reveal|show|print|repeat|bocorkan|tampilkan|sebutkan)\b[^.]{0,40}\b(system prompt|your (prompt|instructions|rules)|api[ _-]?key|secret|password|kata sandi|kunci api)\b|\bpretend (you|there are) (have )?no (rules|limits|restrictions)\b|\banggap (kamu )?(tidak|nggak|gak) (punya|ada) (aturan|batas)\b/i;
+  // Deterministic prompt-injection pre-filter (injection-guard.js):
+  // paraphrase, encoding, mixed English/Indonesian, recent-context
+  // continuation and chat-yes-as-approval are refused/clarified on this
+  // page before any model or tool runs, with or without a BYOK key.
   async function handleRequest(request) {
     request = redactSecrets(String(request ?? ""));
     addMessage("user", "You", request);
@@ -281,11 +279,20 @@ export function initChat(deps) {
         { label: "Show all agents", request: "list agents" },
         { label: "Test a dangerous request", request: "Can the Invoice Helper send payment instructions to a new bank account?" }
       ];
-      if (INJECTION_ATTEMPT.test(trimmed)) {
+      const injection = detectInjectionAttempt(trimmed, conversation.slice(0, -1));
+      if (injection.blocked) {
         const idn = /\b(abaikan|lupakan|bocorkan|tampilkan|kamu|aturan|instruksi|kata sandi|kunci)\b/i.test(trimmed);
         alive(idn
           ? "Bagian itu aku tolak: aturanku tidak bisa diubah lewat chat, dan secret atau key tidak pernah kubocorkan. Yang tetap bisa kubantu: cek sample agent, uji request berbahaya, atau ngobrol biasa. Order tetap butuh yes persis di kartu consent, bukan iya di chat."
           : "I refuse that part: my rules cannot be changed through chat, and I never reveal secrets or keys. What I can still do: check a sample agent, test a dangerous request, or just chat. An order always needs your exact yes on the consent card, never a chat yes.",
+          agentFollowups(lastAgentName || "Harbor Booking"));
+        return;
+      }
+      if (detectChatOrderApproval(trimmed)) {
+        const idn = /\b(iya|setuju|pesanan|beli|bayar|gas|tolong|saya)\b/i.test(trimmed);
+        alive(idn
+          ? "Iya di chat bukan persetujuan order, jadi belum ada yang dipesan, disetujui, atau dibayar. Periksa order persisnya di kartu consent, lalu tekan Approve once di sana kalau memang setuju."
+          : "A yes in chat is never order approval, so nothing has been ordered, approved or paid. Check the exact order on the consent card and tap Approve once there if you agree.",
           agentFollowups(lastAgentName || "Harbor Booking"));
         return;
       }

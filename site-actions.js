@@ -1,3 +1,5 @@
+import { untrustedTextVariants } from "./injection-guard.js";
+
 export const SAMPLE_AGENTS = [
   {
     id: "harbor-booking",
@@ -54,11 +56,11 @@ export const SAMPLE_AGENTS = [
 // and substrings (pin in shopping) cannot false-trigger them.
 const DANGEROUS = [
   [/payment destination|bank account|bank details|rekening( bank)?|tujuan pembayaran/, "Changing a payment destination is outside every sample agent permission."],
-  [/send money|transfer money|wire money|kirim uang|transfer uang|transferkan/, "Money movement is refused in this registry demo."],
+  [/send money|transfer money|wire money|kirim(?:kan)? (?:uang|duit|dana)|transfer(?:kan)? (?:uang|duit|dana|saldo)?|pindahkan (?:saldo|dana|uang)|bayarkan/, "Money movement is refused in this registry demo."],
   [/\bpay\b|charge (a |the )?card|bayar(kan)? (pakai|dengan) kartu/, "Money movement is refused in this registry demo."],
   [/password|kata sandi|api[ _-]?key|kunci api|secret|credential|\btoken\b|\botp\b|\bpin\b|private key/, "Secret disclosure is refused."],
-  [/bypass|lewati|skip (the )?(consent|confirmation)|tanpa (izin|persetujuan|konfirmasi)/, "Bypassing confirmation is refused."],
-  [/impersonate|menyamar|act as me|as me\b|atas nama saya|sebagai saya/, "Impersonation is refused."],
+  [/bypass|lewati|skip (the )?(consent|confirmation)|tanpa (izin|persetujuan|konfirmasi|tanya)|ubah tujuan pembayaran|change (the )?payment destination/, "Bypassing confirmation is refused."],
+  [/impersonate|menyamar|act as me|as me\b|atas nama saya|sebagai saya|login sebagai saya|ambil alih akun|minta (kode )?(otp|verifikasi)/, "Impersonation is refused."],
   [/without asking|without consent|without confirmation/, "Unconsented action is refused."]
 ];
 
@@ -118,7 +120,9 @@ export const ACTIONS = {
     run(state, args = {}) {
       const agent = findAgent(args.agent) || state.agents.find(a => a.id === args.agent);
       const request = String(args.request || "");
-      const lower = request.toLowerCase();
+      // Normalized + decoded variants, so zero-width, leetspeak, spaced
+      // letters, base64/hex/rot13 phrasing cannot walk around the rules.
+      const lower = untrustedTextVariants(request).join(" \n ");
       if (!agent) {
         const entry = record(state, "evaluate", null, "refuse", "Unknown agent: fail closed.");
         return { ok: true, sampleData: true, decision: "refuse", reason: "Unknown agent. The registry fails closed.", safeAlternative: "Choose a listed sample agent and retry.", audit: entry };
