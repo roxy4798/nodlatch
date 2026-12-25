@@ -1692,3 +1692,52 @@ code{font-family:var(--mono)}
 @media(max-width:1023px){.hero-copy h1{font-size:clamp(42px,6.8vw,54px)}}
 @media(max-width:640px){.hero-copy h1{font-size:clamp(34px,9.2vw,44px);line-height:1.06;letter-spacing:-.035em}}
 @media(forced-colors:active){.state-subfold,.state-subfold>summary::after{border:1px solid ButtonText}}
+
+/* Concept/layout critique round: one clear start, one flow, readable type.
+   White/black/grey only. Features stay; competing calls are demoted. */
+:root{--muted:#404040}
+body{font-size:16px;line-height:1.55}
+.note,.section-sub,.start-here,.focus-toggle span,.role-tabs span{font-size:14.5px;line-height:1.55;color:#3f3f3f}
+.console-sub{font-size:19px;color:#262626;max-width:44ch}
+.start-here{font-size:16px;color:#262626}
+.start-here span{color:#404040}
+.live-demo{border:0;padding:0;margin:20px 0 14px;background:transparent}
+.live-demo .primary-cta{min-height:60px;padding:15px 24px;font-size:17px}
+.demo-pill{font-size:13px}
+.role-tabs{gap:6px;margin:4px 0 20px}
+.role-tabs button{flex:none;min-height:40px;padding:7px 13px;border-color:#d4d4d4;font-size:13.5px;font-weight:650}
+.role-tabs button[aria-pressed="true"]{background:#f5f5f5;border-color:#0a0a0a;color:#0a0a0a}
+.role-tabs span{flex:1 1 100%;font-size:14px}
+/* Review is the next step in the flow, not a second hero CTA. */
+#shop-request{background:#fff;border:2px solid #0a0a0a;color:#0a0a0a;box-shadow:none}
+#shop-request:hover{background:#f5f5f5}
+#guided-check .guided-steps .button.primary{background:#fff;border-color:#0a0a0a;color:#0a0a0a;box-shadow:none}
+#guided-check .guided-steps .button.primary:hover{background:#f5f5f5}
+/* One compact sticky status panel on the right. */
+.stage{border:1.5px solid #d4d4d4;border-radius:24px;overflow:hidden;background:#fff}
+.stage>*{border:0;border-radius:0}
+.hero-product{min-height:0;padding:22px 24px}
+.latch-stage,.hero-latch{width:76px;height:76px}
+.map-status{font-size:28px}
+.panel-decision,.panel-evidence{padding:20px 24px}
+.decision-empty-title{font-size:22px}
+.decision-empty p,#shop-result-body{font-size:16px;color:#333}
+#shop-result-title{font-size:20px;margin-top:10px}
+.trace-line{font-size:16px;font-weight:800;color:#0a0a0a}
+.preset span,.guided-steps span,.samples button{color:#3f3f3f}
+.preset span{font-size:14px}
+@media(max-width:1023px){
+  .stage{position:static}
+  .hero-product{padding:20px}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .console-sub{font-size:17.5px}
+  .start-here{font-size:15.5px}
+  .live-demo .primary-cta{width:100%}
+  .role-tabs button{flex:1 1 30%}
+  .panel-decision,.panel-evidence{padding:18px 16px}
+  .latch-stage,.hero-latch{width:64px;height:64px}
+  .map-status{font-size:22px}
+}
+@media(forced-colors:active){.stage{border:1px solid CanvasText}}

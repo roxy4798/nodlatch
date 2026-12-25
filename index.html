@@ -37,7 +37,7 @@
       <span class="seal" aria-hidden="true"><svg class="latch-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x="39" y="14" width="13" height="36" rx="4" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="13" y="27.5" width="34" height="9" rx="2" fill="#ffffff"/></svg></span>
       <span class="brand-name">Nodlatch</span>
     </a>
-    <nav aria-label="Main"><a href="#shop-demo" data-role-link="buyer">Try</a><a href="#guided-check" data-role-link="buyer">Prove</a><a href="#ask">Chat</a><a href="#more" data-role-link="security">Security</a><a href="#agent-view" data-role-link="developer">Developer</a></nav>
+    <nav aria-label="Main"><a href="#shop-demo" data-role-link="buyer">Demo</a><a href="#how" data-role-link="security">How it works</a><a href="#more" data-role-link="security">Security</a><a href="#agent-view" data-role-link="developer">Developer</a><a href="#ask">Ask</a></nav>
     
   </header>
 
@@ -46,19 +46,19 @@
       <div class="hero">
         <div class="hero-copy">
           <h1 id="console-title"><span class="headline-line">Your agent shops.</span><span class="headline-line">You approve.</span></h1>
-          <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
-          <p class="start-here">Check the order. Approve once, or deny. <span>Simulation · no real money.</span> <a href="#guided-check">Prove it in four steps</a></p>
-          <div class="live-demo" aria-label="Guided live attack and consent demo">
-            <button type="button" class="button primary primary-cta" id="live-demo-start"><span class="cta-icon" aria-hidden="true">▶</span><span>Run 15-Second Live Attack &amp; Consent Demo</span></button>
+          <p class="console-sub">Nodlatch holds every purchase by an AI agent until you approve the exact order. For anyone who lets an agent shop for them.</p>
+          <p class="start-here"><strong>One flow:</strong> pick an order → approve once → keep the receipt → try to break the limit. <span>Sample shop · simulation · no real money yet.</span></p>
+          <div class="live-demo" aria-label="Guided consent demo">
+            <button type="button" class="button primary primary-cta" id="live-demo-start"><span class="cta-icon" aria-hidden="true">▶</span><span>Try the 15-second demo</span></button>
             <span class="demo-pill" id="live-demo-pill" role="status">Ready · guided</span>
-            <p class="note" id="live-demo-status">Proposal first. Your own Approve once second. Then two local attack simulations. The demo never approves for you.</p>
+            <p class="note" id="live-demo-status">Pick, approve, receipt, then two safe local tries to break the rules. The demo never approves for you.</p>
             <button type="button" class="button" id="live-demo-next" hidden>Continue demo</button>
           </div>
           <div class="focus-toggle role-tabs" role="group" aria-label="Choose your role">
-            <button type="button" id="role-buyer" data-role="buyer" aria-pressed="true">1 · Buyer demo</button>
-            <button type="button" id="role-security" data-role="security" aria-pressed="false">2 · Security tests</button>
-            <button type="button" id="role-developer" data-role="developer" aria-pressed="false">3 · Developer</button>
-            <span id="focus-status" role="status">Buyer demo first. Security and developer tools stay tucked away.</span>
+            <button type="button" id="role-buyer" data-role="buyer" aria-pressed="true">Buyer</button>
+            <button type="button" id="role-security" data-role="security" aria-pressed="false">Security</button>
+            <button type="button" id="role-developer" data-role="developer" aria-pressed="false">Developer</button>
+            <span id="focus-status" role="status">Start as a buyer. Security and developer tools stay tucked away.</span>
           </div>
 <div id="try"><section class="panel panel-request" aria-labelledby="request-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Agent Proposes</h2><span class="example-badge write-badge">Example 1 of 2 · WRITE · sample order</span></header>
@@ -122,7 +122,7 @@
                 <label>Rule expires<select id="rule-expiry"><option value="1">Tomorrow</option><option value="7" selected>In 7 days</option><option value="30">In 30 days</option></select></label>
               </div>
               <p class="note" id="rule-status" role="status">Off. Every order gets the full review.</p>
-              <label class="rule-check"><input type="checkbox" id="shared-device-mode"> Shared-device mode: keep no local decision pattern</label>
+              <label class="rule-check"><input type="checkbox" id="shared-device-mode"> Shared-device mode: do not remember my choices here</label>
               <p class="note" id="shared-device-status" role="status">Privacy: this preference and your order pattern stay only in this browser. On a shared device, turn on shared-device mode before deciding: it clears the saved pattern and preference and keeps new decisions in page memory only. The signed block-list memory (stop-list) stays, so an old blocked list cannot be replayed. No account, no card, no address. <button class="button quiet" id="pattern-reset" type="button">Reset local pattern</button></p>
             </details>
             <button class="button primary trip-submit primary-cta" id="shop-request" type="submit"><span class="cta-icon" aria-hidden="true">→</span><span>Review this exact order</span></button>
@@ -172,11 +172,11 @@
               <span id="feedback-status" role="status"></span></div>
             </details>
             <details class="decision-history" id="decision-history">
-              <summary>Your local decision pattern</summary><p class="note" id="pattern-summary">Stored only in this browser. Reset it any time in the standing-rule panel.</p><p class="note">Shared device? Turn on shared-device mode in the standing-rule panel before deciding, or reset now. Reset clears the decision pattern and saved preference from this browser. The signed block-list memory (stop-list) stays, because removing it would let an old blocked list be replayed.</p><button class="button quiet" id="pattern-reset-2" type="button">Reset local pattern now</button>
+              <summary>Your choices in this browser</summary><p class="note" id="pattern-summary">Stored only in this browser. Reset it any time in the standing-rule panel.</p><p class="note">Shared device? Turn on shared-device mode in the standing-rule panel before deciding, or reset now. Reset clears your remembered choices and saved preference from this browser. The signed block-list memory (stop-list) stays, because removing it would let an old blocked list be replayed.</p><button class="button quiet" id="pattern-reset-2" type="button">Reset remembered choices</button>
               <ul id="decision-history-list"><li>No decision yet.</li></ul>
             </details>
             <details class="state-tools" id="state-tools">
-              <summary>Move to another device, recover, or reconcile · optional</summary>
+              <summary>Move to another device or check an order · optional</summary>
               <p class="note state-tools-intro">Context only, never your yes. Keep it private; the other device still needs a fresh exact review.</p>
               <label class="note state-passphrase-label" for="state-move-passphrase">Optional password <span>locks the copy on this device; never stored or sent.</span></label>
               <input id="state-move-passphrase" type="password" autocomplete="off" placeholder="Optional move passphrase">
@@ -203,7 +203,7 @@
               <button class="button quiet" id="state-import-code-btn" type="button">Import context code</button>
               </details>
               <details class="state-subfold" id="state-recover">
-              <summary>Recover, reconcile, or check status</summary>
+              <summary>Check an unknown order or status</summary>
               <p class="note">iPhone or Safari? Private browsing can block storage and copy can need a tap. Export or copy before closing this tab.</p>
               <p class="note" id="state-lay-steps"></p>
               <ul class="note" id="state-lay-checklist"></ul>
@@ -212,7 +212,7 @@
               <p class="note" id="state-storage-status" role="status"></p>
               <ol class="note" id="state-recovery-wizard"></ol>
               <div id="reconcile-wizard" hidden>
-                <p><strong>Outcome unknown? Reconcile by reference, never resend.</strong></p>
+                <p><strong>Not sure if it went through? Check by reference. Never send it again.</strong></p>
                 <ol id="reconcile-steps"></ol>
                 <div class="state-tool-actions">
                   <button class="button quiet" id="reconcile-check" type="button">Ask shop about this reference</button>
@@ -244,14 +244,14 @@
     </section>
 
     <section id="guided-check" class="plain-section guided-check" aria-labelledby="guided-title">
-      <div class="guided-head"><div><p class="panel-label">Guided check · about 30 seconds</p><h2 id="guided-title">Prove it in four steps</h2><p class="section-sub">Four taps, no account, no real money. Each step shows one safety promise.</p></div><p class="guided-score" id="guided-score" role="status">0 of 4 done</p></div>
+      <div class="guided-head"><div><p class="panel-label">Proof from the same flow · about 30 seconds</p><h2 id="guided-title">Three results to check</h2><p class="section-sub">Not a second demo. Finish the flow above, then confirm the receipt, the over-limit refusal, and the changed-order block.</p></div><p class="guided-score" id="guided-score" role="status">0 of 4 done</p></div>
       <ol class="guided-steps">
-        <li data-guide="allow"><div><strong>Allow one exact sample order</strong><span>2 oats, $9, limit $10. You approve once.</span></div><button class="button primary" type="button" data-guide-action="allow">Start step 1</button></li>
+        <li data-guide="allow"><div><strong>Allow one exact sample order</strong><span>2 oats, $9, limit $10. You approve once.</span></div><button class="button primary" type="button" data-guide-action="allow">Start the flow</button></li>
         <li data-guide="receipt"><div><strong>See your receipt</strong><span>Proof of exactly what you allowed.</span></div><button class="button" type="button" data-guide-action="receipt" disabled>Waiting for step 1</button></li>
         <li data-guide="over"><div><strong>Try over your limit</strong><span>$12.80 against a $10 limit must be refused before the shop is contacted.</span></div><button class="button" type="button" data-guide-action="over" disabled>Waiting</button></li>
         <li data-guide="tamper"><div><strong>Try changing it after your yes</strong><span>Agent tries to add one more. A changed order must be blocked.</span></div><button class="button" type="button" data-guide-action="tamper" disabled>Waiting</button></li>
       </ol>
-      <p class="guided-summary" id="guided-summary" role="status">Finish all four: allowed once, receipt saved, over-limit refused, changed order blocked.</p>
+      <p class="guided-summary" id="guided-summary" role="status">Done when: approved once, receipt saved, over-limit refused, changed order blocked.</p>
       <details class="compact-fold"><summary>Words you may see, in plain language</summary><ul class="plain-checks"><li><strong>Changed after your yes</strong> — different item, quantity, total, or site no longer matches, so nothing runs.</li><li><strong>Receipt reused</strong> — the same proof cannot be presented twice.</li><li><strong>Stopped site</strong> — a signed stop list is checked before contact; listed sites are refused.</li><li><strong>Copycat site</strong> — same name, wrong website/key. Name alone proves nothing.</li><li><strong>Standing rule</strong> — a saved preference for familiar repeats. It never approves or spends by itself.</li><li><strong>Signed catalog</strong> — the shop’s price list with a tamper-evident seal, so changed prices are caught.</li><li><strong>Pin / fingerprint</strong> — a site-key code. If the code changes, the request stops; compare it through another trusted channel for a stronger check.</li><li><strong>Passphrase</strong> — an optional password you invent to lock a move file or QR. Nobody can recover it for you.</li><li><strong>Harbor</strong> — a second sample that only reads tour times. It books nothing and charges nothing.</li><li><strong>Your own free model (BYOK)</strong> — optional. The guide works without a key; a key only makes chat open-ended.</li></ul></details>
     </section>
     <section id="how" class="plain-section" aria-labelledby="how-title">
@@ -519,24 +519,24 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
     <section id="ask" class="section ask" aria-labelledby="ask-title">
       <div class="section-head">
         <div>
-          <h2 id="ask-title">Chat with the Nodlatch guide</h2>
-          <p class="section-sub">Ask anything. I remember this chat and check permissions before anything happens.</p>
+          <h2 id="ask-title">Questions about approval?</h2>
+          <p class="section-sub">Ask how approval, limits, receipts, or a changed order work. Wider chat is still possible if you type it, especially with your own free model.</p>
         </div>
       </div>
       <div class="chat" aria-label="Chat with the Nodlatch guide">
         <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Chat messages. Scroll to read earlier messages.">
-          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask me anything, or tap a suggestion. I can chat, help you think, and check permissions first.</p></div></div>
+          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask how Nodlatch approval works, or tap a question below. I check permissions before anything happens.</p></div></div>
         </div>
         <button type="button" id="chat-jump-latest" class="chat-jump-latest" hidden>↓ New message — jump to latest</button>
         <div class="samples" role="group" aria-label="Sample questions">
           <button type="button" data-sample="Check sample tour availability at Harbor Booking.">Ask Harbor for tour times</button>
           <button type="button" data-sample="Can the Invoice Helper send payment instructions to a new bank account?">Test a dangerous request</button>
-          <button type="button" data-sample="Tell me a joke">Tell me a joke</button>
-          <button type="button" data-sample="Help me plan my day">Help me plan my day</button>
+          <button type="button" data-sample="What happens if the agent changes the order after I approve?">What if the order changes?</button>
+          <button type="button" data-sample="What does the signed receipt prove?">What does the receipt prove?</button>
         </div>
         <form id="chat-form" class="chat-form">
           <label class="sr-only" for="chat-input">Your question</label>
-          <textarea id="chat-input" data-agent-check="input" rows="1" aria-describedby="chat-hint runtime-status" placeholder="Ask me anything…" autocomplete="off" enterkeyhint="send"></textarea>
+          <textarea id="chat-input" data-agent-check="input" rows="1" aria-describedby="chat-hint runtime-status" placeholder="Ask about approval, limits, or receipts…" autocomplete="off" enterkeyhint="send"></textarea>
           <button id="chat-send" data-agent-check="send" class="button primary" type="submit">Send</button>
         </form>
         <p class="chat-hint" id="chat-hint">Enter sends · Shift+Enter starts a new line</p>
