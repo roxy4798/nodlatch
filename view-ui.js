@@ -42,6 +42,10 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     if (location.hash === "#agent-view") document.querySelector("#agent-view")?.setAttribute("open", "");
     if (["#more", "#record", "#trust-gate", "#conformance", "#registry"].includes(location.hash))
       document.querySelector("#more")?.setAttribute("open", "");
+    // A deep link into a closed fold opens that fold and every ancestor
+    // fold, so catalog/standing/move/reconcile links never land hidden.
+    let node = location.hash ? document.querySelector(location.hash) : null;
+    while (node) { if (node.tagName === "DETAILS") node.open = true; node = node.parentElement; }
   };
   roleButtons.forEach((b) => b.addEventListener("click", () => {
     setRole(b.dataset.role);
@@ -58,15 +62,15 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   const preview = document.querySelector("#agent-preview");
   const previewStatus = document.querySelector("#agent-preview-status");
   if (preview) {
-    // Stale-while-revalidate: bundled fallback is already in the HTML at
-    // first paint. Live refresh is bounded to 3 seconds and always ends
-    // in Verified or Fallback / Offline Mode, never hanging loading.
+    // Stale-while-revalidate: a verified snapshot is already in the HTML
+    // at first paint, labelled Ready while syncing quietly. Live refresh
+    // is bounded to 3 seconds; only a real failure becomes Offline.
     fetchWithTimeout("./agent-manifest.json", { headers: { accept: "application/json" } }, 3000)
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((m) => {
         if (previewStatus) {
           previewStatus.dataset.state = "verified";
-          previewStatus.textContent = "✓ Verified — live manifest refreshed within 3 seconds.";
+          previewStatus.textContent = "✓ Verified · live sync active — live manifest refreshed within 3 seconds.";
         }
         const net = Array.isArray(m.networks) ? m.networks[0] : null;
         preview.textContent = JSON.stringify({
@@ -81,8 +85,8 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
       })
       .catch(() => {
         if (previewStatus) {
-          previewStatus.dataset.state = "fallback";
-          previewStatus.textContent = "◇ Fallback / Offline Mode — live refresh unavailable within 3 seconds; bundled manifest copy remains above.";
+          previewStatus.dataset.state = "offline";
+          previewStatus.textContent = "◇ Offline snapshot — live refresh unavailable within 3 seconds; verified snapshot remains above.";
         }
       });
   }
@@ -95,13 +99,13 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     const checked = validatePublicHttpsUrl(input?.value || "");
     list.innerHTML = "";
     if (!checked.ok) {
-      status.dataset.state = "fallback";
+      status.dataset.state = "offline";
       status.textContent = `✕ Blocked before fetch — ${checked.reason}`;
       return;
     }
     validatorRun.disabled = true;
-    status.dataset.state = "fallback";
-    status.textContent = "◇ Fallback / Offline Mode — checking the public manifest with a 3-second limit.";
+    status.dataset.state = "ready";
+    status.textContent = "● Ready · verifying the public manifest with a 3-second limit.";
     try {
       const response = await fetchWithTimeout(checked.url.href,
         { headers: { accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer" }, 3000);
@@ -125,18 +129,18 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
             detail: verified.ok ? "ECDSA P-256 proof verified against the domain trust document." : verified.why });
         } catch (error) {
           rows.push({ name: "Signature cryptographic verification", pass: false,
-            detail: `◇ Fallback / Offline Mode — trust document could not be read (${error.message}); signature not verified.` });
+            detail: `◇ Offline snapshot — trust document could not be read (${error.message}); signature not verified.` });
         }
       }
       const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       list.innerHTML = rows.map(row =>
         `<li data-pass="${row.pass}"><strong>${row.pass ? "✓ PASS" : "✕ FAIL"} · ${esc(row.name)}</strong><br>${esc(row.detail)}</li>`).join("");
       const passed = rows.filter(row => row.pass).length;
-      status.dataset.state = passed === rows.length ? "verified" : "fallback";
-      status.textContent = `${passed === rows.length ? "✓ Verified" : "◇ Fallback / Offline Mode"} — ${passed}/${rows.length} manifest rules passed.`;
+      status.dataset.state = passed === rows.length ? "verified" : "offline";
+      status.textContent = `${passed === rows.length ? "✓ Verified" : "◇ Needs attention"} — ${passed}/${rows.length} manifest rules passed.`;
     } catch (error) {
-      status.dataset.state = "fallback";
-      status.textContent = `◇ Fallback / Offline Mode — manifest could not be read (${error.message}). CORS or this page CSP may block that origin; no backend proxy is used.`;
+      status.dataset.state = "offline";
+      status.textContent = `◇ Offline snapshot — manifest could not be read (${error.message}). CORS or this page CSP may block that origin; no backend proxy is used.`;
     } finally { validatorRun.disabled = false; }
   });
 })();

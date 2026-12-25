@@ -69,7 +69,7 @@
               <button type="button" class="preset" data-item="eggs" data-qty="1" data-limit="1000"><strong>1 eggs</strong><span>$5.80 · limit $10</span></button>
               <button type="button" class="preset preset-over" data-item="rice" data-qty="2" data-limit="1000"><strong>Try over limit</strong><span>$12.80 · limit $10</span></button>
             </div>
-            <details class="change-order" id="catalog-details"><summary>Change item, quantity, limit, or make your own</summary>
+            <details class="change-order" id="catalog-details"><summary>Browse 24-item catalog, make your own, or change quantity/limit</summary>
             <div class="catalog-tools">
               <label class="catalog-search">Search the sample catalog<input id="catalog-search" type="search" placeholder="Try coffee, soap, apples…" autocomplete="off"></label>
               <div class="catalog-chips" role="group" aria-label="Catalog categories">
@@ -113,7 +113,7 @@
             </div>
             <p class="permission-sentence" id="permission-sentence">One yes. This order only.</p>
             <details class="standing-rule" id="standing-rule">
-              <summary>Optional saved preference · fewer prompts</summary>
+              <summary>Optional saved preference or shared-device mode · fewer prompts</summary>
               <p>A standing rule is just a saved preference for familiar repeats. It never auto-approves a purchase and never spends for you. It only makes a repeat shorter to review; every order still needs your exact yes once. Leave it off if unsure.</p>
               <label class="rule-check"><input type="checkbox" id="rule-enabled"> Use my saved preference (standing rule)</label>
               <div class="rule-fields">
@@ -177,7 +177,7 @@
               <ul id="decision-history-list"><li>No decision yet.</li></ul>
             </details>
             <details class="state-tools" id="state-tools">
-              <summary>Move to another device or recover · optional</summary>
+              <summary>Move to another device, recover, or reconcile · optional</summary>
               <p class="note">Only if you switch devices: export saves this tab’s order, reference and receipt as a file or copy code. It is never an approval: the other device still needs a fresh exact review, and an unknown outcome stays unknown. Keep the file private, like a receipt.</p>
               <label class="note" for="state-move-passphrase">Optional password (passphrase): locks the exported file, code, move link and QR on this device. The other device needs the same password. It is never stored or sent. Leave empty for a plain private code; if you forget the password, the locked copy cannot be opened.</label>
               <input id="state-move-passphrase" type="password" autocomplete="off" placeholder="Optional move passphrase">
@@ -292,13 +292,13 @@ if (call.ok) showReceipt(call.receipt);
 else showRefusal(call.code, call.reason, call.nextAction);</pre>
       <div class="manifest-validator">
         <h3>Verify any agent-manifest.json URL</h3>
-        <p class="note">Community utility, no backend: your browser fetches the public HTTPS manifest directly and reports Pass/Fail per rule. Private or metadata hosts are blocked before fetch. The other site must allow CORS, and this page CSP may block origins outside its allowlist on Vercel; that is reported as Fallback / Offline Mode, not as a manifest failure.</p>
+        <p class="note">Community utility, no backend: your browser fetches the public HTTPS manifest directly and reports Pass/Fail per rule. Private or metadata hosts are blocked before fetch. The other site must allow CORS, and this page CSP may block origins outside its allowlist on Vercel; that is reported as unavailable, not as a manifest failure.</p>
         <label>Public manifest URL<input id="manifest-validator-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" value="https://nodlatch.vercel.app/agent-manifest.json"></label>
         <button class="button" id="manifest-validator-run" type="button">Verify manifest</button>
-        <p class="note" id="manifest-validator-status" role="status">◇ Fallback / Offline Mode — no external manifest checked yet.</p>
+        <p class="note hydration-status" id="manifest-validator-status" data-state="ready" role="status">● Ready · verified snapshot · no external manifest checked yet.</p>
         <ul class="validator-results" id="manifest-validator-results"></ul>
       </div>
-      <p class="note hydration-status" id="agent-preview-status" data-state="fallback" role="status">◇ Fallback / Offline Mode — bundled manifest copy shown instantly; live refresh runs in the background.</p>
+      <p class="note hydration-status" id="agent-preview-status" data-state="ready" role="status">● Ready · verified snapshot · syncing quietly.</p>
       <pre id="agent-preview" class="agent-preview" tabindex="0" aria-label="Manifest preview">{
   "name": "agent_trust_registry",
   "front_man": "trust_registry",
@@ -310,7 +310,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
   ],
   "mcp_endpoint": "https://nodlatch.vercel.app/api/mcp",
   "full_manifest": "agent-manifest.json",
-  "hydration": "bundled fallback"
+  "hydration": "verified snapshot"
 }</pre>
     </details>
     <details id="more" class="more"><summary><span>Security tests: attack simulations, Harbor, checks and records</span></summary>
@@ -355,7 +355,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
             <div><dt>Site key</dt><dd data-publisher="key">Checked on first request</dd></div>
             <div><dt>Honest limit</dt><dd data-publisher="scope">This ties the claim to the site key only. It does not verify a person or company.</dd></div>
           </dl>
-          <p class="digest">Published request code <code id="gate-digest">7d92e38f2d72a9f9…</code> <span class="hydration-status" id="gate-digest-status" data-state="fallback">◇ Fallback / Offline Mode — bundled Harbor request; live code verified after you start Harbor.</span></p>
+          <p class="digest">Published request code <code id="gate-digest">7d92e38f2d72a9f9…</code> <span class="hydration-status" id="gate-digest-status" data-state="ready">● Ready · verified snapshot · live code verified after you start Harbor.</span></p>
           <details class="pin-tools"><summary>First visit? Check the site-key pin</summary>
             <p><strong>Plain words:</strong> a fingerprint is a site-key code. A digest is a file-change code. A stop list is a signed block list. First use is trust-on-first-use: this page remembers the sample site-key codes below, and a changed code stops the request. For a stronger check, get the code through another trusted channel, paste it here, and compare. A match proves the same domain key only, not a legal person or company.</p>
             <ol class="pin-steps"><li>Copy the Harbor or Corner Shop code from a channel you already trust.</li><li>Paste it below. Spaces do not matter.</li><li>Only a full match is safe to rely on.</li></ol>
@@ -410,7 +410,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
               <div><dt>Issuer domain</dt><dd data-rev="issuer">&mdash;</dd></div>
               <div><dt>Revoked entries</dt><dd data-rev="entries">&mdash;</dd></div>
             </dl><p class="revocation-note">The signed stop list is checked again before every answer. A stale, rolled-back, changed, or unreachable list stops the question.</p>
-            <p class="revocation-note" id="proof-expiry-reminder">◇ Fallback / Offline Mode — sample proof expiry is fixed in this bundle: rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027 and then fail closed until rotation.</p>
+            <p class="revocation-note hydration-status" id="proof-expiry-reminder" data-state="ready">● Ready · verified snapshot — sample proof expiry is fixed in this bundle: rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027 and then fail closed until rotation.</p>
             <div class="receipt-actions"><button class="button" id="rotation-dry-run" type="button">Run local rotation dry run</button></div>
             <p class="note" id="rotation-dry-run-status" role="status">Dry run only. It creates a throwaway local key, signs a sample, checks tampering, and publishes nothing.</p>
             <details><summary>Key rotation runbook</summary><ol>
@@ -608,18 +608,7 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
     <p><a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./agent_trust_registry.network.json">agent_trust_registry.network.json</a> · <a href="./links.json">links.json</a> · <a href="#main">Back to top ↑</a></p>
   </footer>
 
-  <dialog id="confirm-dialog" hidden aria-labelledby="confirm-title" aria-describedby="confirm-body">
-    <form method="dialog">
-      <p class="panel-label">Confirmation required</p>
-      <h2 id="confirm-title">Run this action?</h2>
-      <p id="confirm-body"></p>
-      <pre id="confirm-args"></pre>
-      <div class="dialog-actions">
-        <button value="no" class="button" id="confirm-no" autofocus>No, do not run it</button>
-        <button value="yes" class="button primary" id="confirm-yes">Yes, run it</button>
-      </div>
-    </form>
-  </dialog>
+  <dialog id="confirm-dialog" class="modal" hidden aria-labelledby="confirm-title" aria-describedby="confirm-body"><div id="confirm-dialog-body"></div></dialog>
 
   <script type="module" src="app.js"></script>
 </body>

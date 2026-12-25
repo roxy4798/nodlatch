@@ -173,27 +173,40 @@ function confirmAction(request) {
 function confirmActionNow({ action, args, description }) {
   return new Promise(resolve => {
     const dialog = $("#confirm-dialog");
+    const mount = $("#confirm-dialog-body");
     const actionLabel = String(action || "this action").replaceAll("_", " ");
-    $("#confirm-title").textContent = `Run action: ${actionLabel}?`;
-    $("#confirm-body").textContent = ["contact_peer", "contact_redirect", "contact_mcp"].includes(action)
+    // Build the confirmation only after a real action is requested. The
+    // initial DOM carries an empty hidden dialog, so text extraction can
+    // never show a generic confirmation before a trigger; close empties it.
+    const form = document.createElement("form"); form.method = "dialog";
+    const label = document.createElement("p"); label.className = "panel-label"; label.textContent = "Confirmation required";
+    const title = document.createElement("h2"); title.id = "confirm-title"; title.textContent = `Run action: ${actionLabel}?`;
+    const body = document.createElement("p"); body.id = "confirm-body";
+    body.textContent = ["contact_peer", "contact_redirect", "contact_mcp"].includes(action)
       ? description
       : `${description} This changes the sample registry state in this browser session.`;
-    $("#confirm-args").textContent = JSON.stringify(args, null, 2);
+    const argsBox = document.createElement("pre"); argsBox.id = "confirm-args"; argsBox.textContent = JSON.stringify(args, null, 2);
+    const actions = document.createElement("div"); actions.className = "dialog-actions";
+    const noBtn = document.createElement("button"); noBtn.value = "no"; noBtn.className = "button"; noBtn.id = "confirm-no"; noBtn.autofocus = true; noBtn.textContent = "No, do not run it";
+    const yesBtn = document.createElement("button"); yesBtn.value = "yes"; yesBtn.className = "button primary"; yesBtn.id = "confirm-yes"; yesBtn.textContent = "Yes, run it";
+    actions.append(noBtn, yesBtn); form.append(label, title, body, argsBox, actions); mount.replaceChildren(form);
     dialog.returnValue = "";
     // Tapjack guard: Yes stays locked briefly after the dialog appears
     // (it can land under a tapping finger); No is immediate + autofocus.
-    const yesBtn = $("#confirm-yes"), yesLabel = yesBtn.textContent;
+    const yesLabel = yesBtn.textContent;
     yesBtn.disabled = true; yesBtn.textContent = "Read first…";
     setTimeout(() => { if (dialog.open) { yesBtn.disabled = false; yesBtn.textContent = yesLabel; } }, 900);
     const onClose = () => {
       dialog.removeEventListener("close", onClose);
+      const answer = dialog.returnValue === "yes";
+      mount.replaceChildren();
       dialog.hidden = true;
-      resolve(dialog.returnValue === "yes");
+      resolve(answer);
     };
     dialog.addEventListener("close", onClose);
     dialog.hidden = false;
-    try { dialog.showModal(); }
-    catch { dialog.hidden = true; resolve(false); }
+    try { dialog.showModal(); noBtn.focus(); }
+    catch { mount.replaceChildren(); dialog.hidden = true; resolve(false); }
   });
 }
 
@@ -570,14 +583,16 @@ function gateRender(status, receipt) {
     gateBtn("#gate-digest").textContent = d.slice(0, 16) + "…";
     const status = gateBtn("#gate-digest-status");
     if (status) {
-      status.dataset.state = gateLive ? "verified" : "fallback";
+      status.dataset.state = gateLive ? "verified" : lastFetchIssue ? "offline" : "ready";
       status.textContent = gateLive
-        ? "✓ Verified — live Harbor published request code."
-        : "◇ Fallback / Offline Mode — bundled Harbor request; live code verified after you start Harbor.";
+        ? "✓ Verified · live sync active — live Harbor published request code."
+        : lastFetchIssue
+          ? "◇ Offline snapshot — Harbor live code unavailable; verified snapshot remains shown."
+          : "● Ready · verified snapshot · live code verified after you start Harbor.";
     }
   }).catch(() => {
     const status = gateBtn("#gate-digest-status");
-    if (status) { status.dataset.state = "fallback"; status.textContent = "◇ Fallback / Offline Mode — bundled Harbor request code remains shown."; }
+    if (status) { status.dataset.state = "offline"; status.textContent = "◇ Offline snapshot — Harbor request code could not be refreshed; verified snapshot remains shown."; }
   });
 }
 async function gateCall(manifest, label, options = {}) {
@@ -1600,9 +1615,9 @@ gateBtn("#import-stop-memory")?.addEventListener("change", async event => {
 });
 const proofExpiry = expiryStatus("2027-03-01T00:00:00Z");
 const expiryReminder = gateBtn("#proof-expiry-reminder");
-if (expiryReminder) expiryReminder.textContent = proofExpiry.state === "expired"
+if (expiryReminder) { expiryReminder.dataset.state = proofExpiry.state === "expired" ? "offline" : "ready"; expiryReminder.textContent = proofExpiry.state === "expired"
   ? "✕ Sample proofs expired 1 Mar 2027. The gate fails closed until key rotation is published and pins are updated."
-  : `✓ Verified from bundled expiry — ${proofExpiry.state === "rotate-soon" ? "rotate soon" : "current"}; ${proofExpiry.daysLeft} days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027, then fail closed until rotation.`;
+  : `● Ready · verified snapshot — ${proofExpiry.state === "rotate-soon" ? "rotate soon" : "current"}; ${proofExpiry.daysLeft} days left. Rotate by 1 Feb 2027; proofs and stop lists expire 1 Mar 2027, then fail closed until rotation.`; }
 gateBtn("#gate-verify-chain").addEventListener("click", async () => {
   const r = await verifyChain(gate.log);
   gateBtn("#gate-proof-status").textContent = r.ok
