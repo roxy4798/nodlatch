@@ -18,13 +18,9 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   // Role modes (Bos UI critique): one page, three clear jobs. Buyer is
   // the first visit; security and developer tools stay in the DOM but
   // out of the buyer's way. Deep links open the matching role.
-  const roleButtons = [...document.querySelectorAll("[data-role]")];
-  const focusStatus = document.querySelector("#focus-status");
-  const roleCopy = {
-    buyer: "Buyer demo: sample order, proof steps, chat. Other tools tucked away.",
-    security: "Security tests: guided proof, Harbor read-only example, attack simulations, checks and records. Developer code stays tucked away.",
-    developer: "Developer: MCP, manifest, keys, code and safety limits. The guided buyer proof is tucked away."
-  };
+  // No role tabs in the hero (Bos): Security/Developer live in the top
+  // nav, deep links open the matching mode, and the demo resets to
+  // buyer through this event. Nothing is removed, only tucked away.
   const closeStateTools = () => {
     const tools = document.querySelector("#state-tools");
     if (tools) { tools.open = false; delete tools.dataset.openReason; }
@@ -36,9 +32,10 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     closeStateTools();
     document.body.dataset.role = role;
     document.body.dataset.focus = role === "buyer" ? "simple" : "everything";
-    roleButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
-    if (focusStatus) focusStatus.textContent = roleCopy[role];
   };
+  document.addEventListener("nodlatch:set-role", (event) => {
+    if (["buyer", "security", "developer"].includes(event.detail)) setRole(event.detail);
+  });
   const roleForHash = (hash) => {
     if (hash === "#agent-view") return "developer";
     if (["#more", "#record", "#trust-gate", "#conformance", "#registry", "#how"].includes(hash)) return "security";
@@ -48,6 +45,7 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     const role = roleForHash(location.hash);
     setRole(role);
     if (location.hash === "#agent-view") document.querySelector("#agent-view")?.setAttribute("open", "");
+    if (location.hash === "#ask") document.querySelector("#ask-guide")?.setAttribute("open", "");
     if (["#more", "#record", "#trust-gate", "#conformance", "#registry"].includes(location.hash))
       document.querySelector("#more")?.setAttribute("open", "");
     // A deep link into a closed fold opens that fold and every ancestor
@@ -55,14 +53,10 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     let node = location.hash ? document.querySelector(location.hash) : null;
     while (node) { if (node.tagName === "DETAILS") node.open = true; node = node.parentElement; }
   };
-  roleButtons.forEach((b) => b.addEventListener("click", () => {
-    setRole(b.dataset.role);
-    const target = { buyer: "#shop-demo", security: "#guided-check", developer: "#agent-view" }[b.dataset.role];
-    document.querySelector(target)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    if (b.dataset.role === "developer") document.querySelector("#agent-view")?.setAttribute("open", "");
-  }));
   document.querySelectorAll("[data-role-link]").forEach((l) =>
     l.addEventListener("click", () => setRole(l.dataset.roleLink)));
+  document.querySelectorAll('a[href="#ask"]').forEach((l) =>
+    l.addEventListener("click", () => document.querySelector("#ask-guide")?.setAttribute("open", "")));
   document.querySelectorAll('a[href="#more"]').forEach((l) =>
     l.addEventListener("click", () => { setRole("security"); document.querySelector("#more")?.setAttribute("open", ""); }));
   addEventListener("hashchange", revealHash);
@@ -72,6 +66,10 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     if (!["#state-tools", "#state-send", "#state-import", "#state-recover", "#reconcile-wizard"].includes(location.hash)
       && !location.hash.includes("move=") && !location.hash.includes("NLCTX2."))
       closeStateTools();
+    if (location.hash !== "#ask") {
+      const ask = document.querySelector("#ask-guide");
+      if (ask) ask.open = false;
+    }
   });
   revealHash();
   const preview = document.querySelector("#agent-preview");

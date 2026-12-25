@@ -435,10 +435,15 @@ function markGuide(step){
   if (typeof saveUiSnapshot === "function" && typeof shopArgs !== "undefined" && shopArgs) saveUiSnapshot(lastUiPhase || "consent");
 }
 function friendlyNetworkError(error){
-  if (!navigator.onLine) return "You are offline. Nothing was sent. Reconnect, then try the same step again.";
+  if (!navigator.onLine) return "You are offline. Reconnect, then try the same step again.";
   const m=String(error?.message||error||"");
-  if(/failed to fetch|network|timeout|timed out|HTTP 5|unavailable/i.test(m)) return "The sample site could not be reached. Nothing was sent. Check the connection, then try the same step again.";
-  return m;
+  // Plain messages written for visitors pass through; technical detail
+  // (schema fields, HTTP codes, proof internals) never reaches the page.
+  if(/^Blocked before sending:/i.test(m)) return m;
+  if(/custom item/i.test(m)) return "That custom item name or price is outside the sample bounds. Check the name, price, and quantity, then review again.";
+  if(/failed to fetch|network|timeout|timed out|HTTP|unavailable|could not be reached/i.test(m))
+    return "The sample shop could not be reached. Check the connection, then try the same step again.";
+  return "The exact order could not be prepared safely, so it was stopped before anything was sent. Try the same step again.";
 }
 document.querySelectorAll("[data-guide-action]").forEach(btn=>btn.addEventListener("click",()=>{
   const a=btn.dataset.guideAction;
@@ -463,7 +468,7 @@ function setLiveDemo(step, status, nextLabel = "") {
   if (next) { next.hidden = !nextLabel; next.textContent = nextLabel; next.disabled = false; }
 }
 gateBtn("#live-demo-start")?.addEventListener("click", () => {
-  document.querySelector("#role-buyer")?.click();
+  document.dispatchEvent(new CustomEvent("nodlatch:set-role", { detail: "buyer" }));
   setLiveDemo(1, "Step 1/4 — Agent proposes 2 oats for $9.00 under your $10.00 limit. Latch shut. When the exact consent card appears, you click Approve once yourself; this demo never approves for you.");
   document.querySelector('.preset[data-item="oats"]')?.click();
   liveDemoObserver?.disconnect();
@@ -1188,7 +1193,7 @@ gateBtn("#shop-form").addEventListener("submit", async event => {
       `Corner Shop would receive one exact sample order: ${shopArgs.quantity} × ${shopArgs.item}, total ${money(shopArgs.totalCents)}, your limit ${money(shopArgs.limitCents)}. Allow it, or deny and nothing is sent.`);
   } catch (error) {
     setMap("denied", "Refused. The exact order could not be prepared, so nothing was sent.");
-    setShopResult("denied", "Sample shop could not be reached", `${friendlyNetworkError(error)} Nothing was sent to Corner Shop.`);
+    setShopResult("denied", "✕ Could not prepare this order — nothing sent", `${friendlyNetworkError(error)} Nothing was sent to Corner Shop.`);
     gateBtn("#shop-actions").hidden = false;
     const policy = retryPolicy({ phase: "prepare", online: navigator.onLine });
     setRetry(() => gateBtn("#shop-form").requestSubmit(), policy.label);
@@ -1256,7 +1261,13 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
           body: JSON.stringify({ item: shopRequest.args.item, quantity: shopRequest.args.quantity, total_cents: shopRequest.args.totalCents, limit_cents: shopRequest.args.limitCents, custom: shopRequest.args.custom || 0, unit_price_cents: shopRequest.args.unitPriceCents, currency: "USD", reference: shopReference, idempotency_key: shopReference, expected_unit_price_cents: shopRequest.args.unitPriceCents, expected_price_version: shopRequest.args.priceVersion || undefined }),
           purpose: "place the exact approved sample order" });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.message || data?.error || `sample shop order endpoint HTTP ${res.status}`);
+      if (!res.ok) {
+        const rejected = new Error(data?.error === "price_changed"
+          ? "The shop price list changed after your yes, so nothing was placed. Review the new exact order."
+          : "The sample shop refused this exact order, so nothing was placed. Review the order and try again.");
+        if (data?.error === "price_changed") rejected.code = "provider_rejected_nothing_placed";
+        throw rejected;
+      }
       if (data?.proofCode) { shopProof = { proofCode: data.proofCode, fingerprint: data.fingerprint || null, duplicatePrevented: !!data.duplicatePrevented }; }
       if (!data?.result) throw new Error("sample shop answer missing");
       return `${data.result} — ${shopArgs.quantity} × ${shopArgs.item}, total ${money(shopArgs.totalCents)}, limit ${money(shopArgs.limitCents)}`;

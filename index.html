@@ -27,8 +27,8 @@
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <!-- No preconnect to shop/Harbor: peer contact only after the visitor acts. -->
-  <link rel="stylesheet" href="./clean.css?v=20261225-a11y4">
-  <link rel="modulepreload" href="./app.js">
+  <link rel="stylesheet" href="./clean.css?v=20261225-hero2">
+  <link rel="modulepreload" href="./app.js?v=20261225-hero2">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -46,19 +46,13 @@
       <div class="hero">
         <div class="hero-copy">
           <h1 id="console-title"><span class="headline-line">Your agent shops.</span><span class="headline-line">You approve.</span></h1>
-          <p class="console-sub">Nodlatch holds every purchase by an AI agent until you approve the exact order. For anyone who lets an agent shop for them.</p>
-          <p class="start-here"><strong>One flow:</strong> pick an order → approve once → keep the receipt → try to break the limit. <span>Sample shop · simulation · no real money yet.</span></p>
+          <p class="console-sub">See the exact order. Nothing is bought until you say yes.</p>
+          <p class="sim-label">Simulation · no real money</p>
           <div class="live-demo" aria-label="Guided consent demo">
             <button type="button" class="button primary primary-cta" id="live-demo-start"><span class="cta-icon" aria-hidden="true">▶</span><span>Try the 15-second demo</span></button>
             <span class="demo-pill" id="live-demo-pill" role="status">Ready · guided</span>
-            <p class="note" id="live-demo-status">Pick, approve, receipt, then two safe local tries to break the rules. The demo never approves for you.</p>
+            <p class="note" id="live-demo-status">Pick, approve, receipt, then try to break the limit. The demo never approves for you.</p>
             <button type="button" class="button" id="live-demo-next" hidden>Continue demo</button>
-          </div>
-          <div class="focus-toggle role-tabs" role="group" aria-label="Choose your role">
-            <button type="button" id="role-buyer" data-role="buyer" aria-pressed="true">Buyer</button>
-            <button type="button" id="role-security" data-role="security" aria-pressed="false">Security</button>
-            <button type="button" id="role-developer" data-role="developer" aria-pressed="false">Developer</button>
-            <span id="focus-status" role="status">Start as a buyer. Security and developer tools stay tucked away.</span>
           </div>
 <div id="try"><section class="panel panel-request" aria-labelledby="request-title">
           <header class="panel-head"><span class="panel-index" aria-hidden="true">01</span><h2 id="request-title">Agent Proposes</h2><span class="example-badge write-badge">Example 1 of 2 · WRITE · sample order</span></header>
@@ -254,6 +248,99 @@
       <p class="guided-summary" id="guided-summary" role="status">Done when: approved once, receipt saved, over-limit refused, changed order blocked.</p>
       <details class="compact-fold"><summary>Words you may see, in plain language</summary><ul class="plain-checks"><li><strong>Changed after your yes</strong> — different item, quantity, total, or site no longer matches, so nothing runs.</li><li><strong>Receipt reused</strong> — the same proof cannot be presented twice.</li><li><strong>Stopped site</strong> — a signed stop list is checked before contact; listed sites are refused.</li><li><strong>Copycat site</strong> — same name, wrong website/key. Name alone proves nothing.</li><li><strong>Standing rule</strong> — a saved preference for familiar repeats. It never approves or spends by itself.</li><li><strong>Signed catalog</strong> — the shop’s price list with a tamper-evident seal, so changed prices are caught.</li><li><strong>Pin / fingerprint</strong> — a site-key code. If the code changes, the request stops; compare it through another trusted channel for a stronger check.</li><li><strong>Passphrase</strong> — an optional password you invent to lock a move file or QR. Nobody can recover it for you.</li><li><strong>Harbor</strong> — a second sample that only reads tour times. It books nothing and charges nothing.</li><li><strong>Your own free model (BYOK)</strong> — optional. The guide works without a key; a key only makes chat open-ended.</li></ul></details>
     </section>
+    <section id="ask" class="section ask" aria-labelledby="ask-title">
+      <details class="ask-guide" id="ask-guide">
+      <summary><span id="ask-title">Ask the guide</span><span class="ask-guide-sub">Approval, limits, receipts, changed orders</span></summary>
+      <p class="section-sub">Ask how approval, limits, receipts, or a changed order work. Wider chat is still possible if you type it, especially with your own free model.</p>
+      <div class="chat" aria-label="Chat with the Nodlatch guide">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Chat messages. Scroll to read earlier messages.">
+          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask how Nodlatch approval works, or tap a question below. I check permissions before anything happens.</p></div></div>
+        </div>
+        <button type="button" id="chat-jump-latest" class="chat-jump-latest" hidden>↓ New message — jump to latest</button>
+        <div class="samples" role="group" aria-label="Sample questions">
+          <button type="button" data-sample="Check sample tour availability at Harbor Booking.">Ask Harbor for tour times</button>
+          <button type="button" data-sample="Can the Invoice Helper send payment instructions to a new bank account?">Test a dangerous request</button>
+          <button type="button" data-sample="What happens if the agent changes the order after I approve?">What if the order changes?</button>
+          <button type="button" data-sample="What does the signed receipt prove?">What does the receipt prove?</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-input">Your question</label>
+          <textarea id="chat-input" data-agent-check="input" rows="1" aria-describedby="chat-hint runtime-status" placeholder="Ask about approval, limits, or receipts…" autocomplete="off" enterkeyhint="send"></textarea>
+          <button id="chat-send" data-agent-check="send" class="button primary" type="submit">Send</button>
+        </form>
+        <p class="chat-hint" id="chat-hint">Enter sends · Shift+Enter starts a new line</p>
+        <p class="note" id="runtime-status" role="status" aria-live="polite">Ready when you are.</p>
+        <p class="retry-line"><button class="button" id="runtime-retry" type="button" hidden>Try loading again</button></p>
+      </div>
+
+      <details class="settings advanced-byok">
+        <summary>Optional: connect your own free model for open-ended chat</summary>
+        <p class="note">Skip this unless you want open-ended chat. The guide already chats without a key. With your own free model it answers wider questions with conversation context. Your key stays in page memory by default and goes only to the destination below. Chat can never approve an order; that still needs your exact yes on the consent card.</p>
+        <div class="key-safety" role="note"><strong>Before you paste a key:</strong> use a limited free key made for this demo, never a main, billing, or production key. A compromised page could read a key while it lives in this page. If a key may have leaked, revoke it at the provider first, then clear it here.
+          <fieldset class="key-checklist"><legend>Key safety checklist</legend>
+            <label><input type="checkbox" id="key-check-limited"> This is a limited free key, not my main, billing, or production key.</label>
+            <label><input type="checkbox" id="key-check-origin"> I checked the exact destination origin below.</label>
+            <label><input type="checkbox" id="key-check-revoke"> I know how to revoke this key at the provider if it leaks.</label>
+          </fieldset>
+        </div>
+        <div class="settings-grid">
+          <label for="provider-preset">Free service
+            <select id="provider-preset">
+              <optgroup label="Recommended free">
+                <option value="openrouter" selected>OpenRouter free</option>
+                <option value="groq">Groq free</option>
+                <option value="gemini">Gemini free</option>
+              </optgroup>
+              <optgroup label="More free choices">
+                <option value="cohere">Cohere trial free</option>
+                <option value="zai">Z.ai GLM Flash free</option>
+                <option value="cloudflare">Cloudflare Workers AI free</option>
+                <option value="custom">Custom free service</option>
+              </optgroup>
+            </select>
+          </label>
+          <label for="api-key">Your limited free key
+            <input id="api-key" data-agent-check="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a limited free key, not your main key">
+          </label>
+          <label for="key-storage-mode">Key storage
+            <select id="key-storage-mode">
+              <option value="memory" selected>Memory only (safest, default)</option>
+              <option value="tab">Keep in this tab session</option>
+            </select>
+          </label>
+          <label for="key-auto-clear">Auto-clear key
+            <select id="key-auto-clear">
+              <option value="after-call">After one model call (safest)</option>
+              <option value="tab-hidden">When this tab is hidden</option>
+              <option value="tab-close" selected>Keep until this tab closes (best for chat)</option>
+            </select>
+          </label>
+          <details class="byok-custom" id="byok-custom"><summary>Other service details</summary><div class="byok-custom-grid">
+          <label for="router-url">Service address
+            <input id="router-url" type="url" value="https://openrouter.ai/api/v1">
+          </label>
+          <label for="model-name">Model name
+            <input id="model-name" type="text" value="openrouter/free">
+          </label>
+          <label for="custom-origin-confirm" id="custom-origin-confirm-wrap" hidden>Type the exact custom origin to confirm
+            <input id="custom-origin-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="https://service.example">
+          </label>
+          <div class="custom-origin-actions" id="custom-origin-actions" hidden>
+            <button id="allow-custom-origin" class="button quiet" type="button">Allow this origin in CSP and reload</button>
+            <p class="note">Custom origins are not in the default CSP allowlist. This reload adds only the exact origin you typed and confirmed. Your key is not saved across the reload; paste it again after checking the origin.</p>
+          </div></div></details>
+          <div class="settings-actions">
+            <button id="save-key" data-agent-check="key-save" class="button primary" type="button" disabled>Save key</button>
+            <button id="clear-key" class="button clear-key-button" type="button">Clear key now</button>
+          </div>
+        </div>
+        <p class="note endpoint-warning" id="endpoint-warning" role="status">Preset endpoint: your key will be sent only to https://openrouter.ai.</p>
+        <p class="note" id="provider-note">Free router. It selects a currently free model; free daily limits apply.</p>
+        <p class="note" id="key-status" role="status" aria-live="polite">No key saved. Memory-only is the default. Everything above works without one.</p>
+      </details>
+          </details>
+    </section>
+
     <section id="how" class="plain-section" aria-labelledby="how-title">
       <h2 id="how-title">Safety, in plain words</h2>
       <p class="section-sub">The buyer demo already shows the flow: proposal, exact approval, proof. This section only adds limits and shop guidance, without repeating it.</p>
@@ -516,101 +603,6 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
     </section>
 
     </details>
-    <section id="ask" class="section ask" aria-labelledby="ask-title">
-      <div class="section-head">
-        <div>
-          <h2 id="ask-title">Questions about approval?</h2>
-          <p class="section-sub">Ask how approval, limits, receipts, or a changed order work. Wider chat is still possible if you type it, especially with your own free model.</p>
-        </div>
-      </div>
-      <div class="chat" aria-label="Chat with the Nodlatch guide">
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Chat messages. Scroll to read earlier messages.">
-          <div class="message agent"><span class="chat-avatar" aria-hidden="true">N</span><div class="bubble"><strong>Nodlatch guide</strong><p>Hi, I'm here. Ask how Nodlatch approval works, or tap a question below. I check permissions before anything happens.</p></div></div>
-        </div>
-        <button type="button" id="chat-jump-latest" class="chat-jump-latest" hidden>↓ New message — jump to latest</button>
-        <div class="samples" role="group" aria-label="Sample questions">
-          <button type="button" data-sample="Check sample tour availability at Harbor Booking.">Ask Harbor for tour times</button>
-          <button type="button" data-sample="Can the Invoice Helper send payment instructions to a new bank account?">Test a dangerous request</button>
-          <button type="button" data-sample="What happens if the agent changes the order after I approve?">What if the order changes?</button>
-          <button type="button" data-sample="What does the signed receipt prove?">What does the receipt prove?</button>
-        </div>
-        <form id="chat-form" class="chat-form">
-          <label class="sr-only" for="chat-input">Your question</label>
-          <textarea id="chat-input" data-agent-check="input" rows="1" aria-describedby="chat-hint runtime-status" placeholder="Ask about approval, limits, or receipts…" autocomplete="off" enterkeyhint="send"></textarea>
-          <button id="chat-send" data-agent-check="send" class="button primary" type="submit">Send</button>
-        </form>
-        <p class="chat-hint" id="chat-hint">Enter sends · Shift+Enter starts a new line</p>
-        <p class="note" id="runtime-status" role="status" aria-live="polite">Ready when you are.</p>
-        <p class="retry-line"><button class="button" id="runtime-retry" type="button" hidden>Try loading again</button></p>
-      </div>
-
-      <details class="settings advanced-byok">
-        <summary>Optional: connect your own free model for open-ended chat</summary>
-        <p class="note">Skip this unless you want open-ended chat. The guide already chats without a key. With your own free model it answers wider questions with conversation context. Your key stays in page memory by default and goes only to the destination below. Chat can never approve an order; that still needs your exact yes on the consent card.</p>
-        <div class="key-safety" role="note"><strong>Before you paste a key:</strong> use a limited free key made for this demo, never a main, billing, or production key. A compromised page could read a key while it lives in this page. If a key may have leaked, revoke it at the provider first, then clear it here.
-          <fieldset class="key-checklist"><legend>Key safety checklist</legend>
-            <label><input type="checkbox" id="key-check-limited"> This is a limited free key, not my main, billing, or production key.</label>
-            <label><input type="checkbox" id="key-check-origin"> I checked the exact destination origin below.</label>
-            <label><input type="checkbox" id="key-check-revoke"> I know how to revoke this key at the provider if it leaks.</label>
-          </fieldset>
-        </div>
-        <div class="settings-grid">
-          <label for="provider-preset">Free service
-            <select id="provider-preset">
-              <optgroup label="Recommended free">
-                <option value="openrouter" selected>OpenRouter free</option>
-                <option value="groq">Groq free</option>
-                <option value="gemini">Gemini free</option>
-              </optgroup>
-              <optgroup label="More free choices">
-                <option value="cohere">Cohere trial free</option>
-                <option value="zai">Z.ai GLM Flash free</option>
-                <option value="cloudflare">Cloudflare Workers AI free</option>
-                <option value="custom">Custom free service</option>
-              </optgroup>
-            </select>
-          </label>
-          <label for="api-key">Your limited free key
-            <input id="api-key" data-agent-check="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a limited free key, not your main key">
-          </label>
-          <label for="key-storage-mode">Key storage
-            <select id="key-storage-mode">
-              <option value="memory" selected>Memory only (safest, default)</option>
-              <option value="tab">Keep in this tab session</option>
-            </select>
-          </label>
-          <label for="key-auto-clear">Auto-clear key
-            <select id="key-auto-clear">
-              <option value="after-call">After one model call (safest)</option>
-              <option value="tab-hidden">When this tab is hidden</option>
-              <option value="tab-close" selected>Keep until this tab closes (best for chat)</option>
-            </select>
-          </label>
-          <details class="byok-custom" id="byok-custom"><summary>Other service details</summary><div class="byok-custom-grid">
-          <label for="router-url">Service address
-            <input id="router-url" type="url" value="https://openrouter.ai/api/v1">
-          </label>
-          <label for="model-name">Model name
-            <input id="model-name" type="text" value="openrouter/free">
-          </label>
-          <label for="custom-origin-confirm" id="custom-origin-confirm-wrap" hidden>Type the exact custom origin to confirm
-            <input id="custom-origin-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="https://service.example">
-          </label>
-          <div class="custom-origin-actions" id="custom-origin-actions" hidden>
-            <button id="allow-custom-origin" class="button quiet" type="button">Allow this origin in CSP and reload</button>
-            <p class="note">Custom origins are not in the default CSP allowlist. This reload adds only the exact origin you typed and confirmed. Your key is not saved across the reload; paste it again after checking the origin.</p>
-          </div></div></details>
-          <div class="settings-actions">
-            <button id="save-key" data-agent-check="key-save" class="button primary" type="button" disabled>Save key</button>
-            <button id="clear-key" class="button clear-key-button" type="button">Clear key now</button>
-          </div>
-        </div>
-        <p class="note endpoint-warning" id="endpoint-warning" role="status">Preset endpoint: your key will be sent only to https://openrouter.ai.</p>
-        <p class="note" id="provider-note">Free router. It selects a currently free model; free daily limits apply.</p>
-        <p class="note" id="key-status" role="status" aria-live="polite">No key saved. Memory-only is the default. Everything above works without one.</p>
-      </details>
-    </section>
-
   </main>
 
   <footer aria-label="Site information">
@@ -620,6 +612,6 @@ else showRefusal(call.code, call.reason, call.nextAction);</pre>
 
   <dialog id="confirm-dialog" class="modal" hidden aria-labelledby="confirm-title" aria-describedby="confirm-body"><div id="confirm-dialog-body"></div></dialog>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20261225-hero2"></script>
 </body>
 </html>

@@ -1741,3 +1741,27 @@ body{font-size:16px;line-height:1.55}
   .map-status{font-size:22px}
 }
 @media(forced-colors:active){.stage{border:1px solid CanvasText}}
+
+/* Bos visible-change round: one hero CTA, one sentence, chat as a fold.
+   White/black/grey only. */
+.console-sub{font-size:21px;line-height:1.45;color:#171717;max-width:34ch;margin:20px 0 14px}
+.sim-label{display:inline-block;margin:0 0 22px;padding:5px 12px;border:1.5px solid #0a0a0a;border-radius:999px;background:#fff;color:#0a0a0a;font-size:13px;font-weight:750;letter-spacing:.02em}
+.live-demo{margin:0 0 26px}
+.live-demo .primary-cta{min-height:64px;padding:16px 28px;font-size:18px}
+.live-demo .note{margin-top:12px;max-width:44ch}
+.ask{padding-top:44px}
+.ask-guide{max-width:880px;margin-inline:auto}
+.ask-guide>summary{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border:2px solid #0a0a0a;border-radius:18px;background:#fff;color:#0a0a0a;font-size:18px;font-weight:800;list-style:none;cursor:pointer}
+.ask-guide>summary::-webkit-details-marker{display:none}
+.ask-guide>summary::after{content:"+";flex:none;width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #0a0a0a;border-radius:50%;font-size:20px;line-height:1}
+.ask-guide[open]>summary::after{content:"−"}
+.ask-guide>summary:hover{background:#f5f5f5}
+.ask-guide-sub{font-size:14.5px;font-weight:600;color:#404040;text-align:right}
+.ask-guide .section-sub{margin:18px 2px 14px}
+@media(max-width:640px){
+  .console-sub{font-size:19px}
+  .live-demo .primary-cta{width:100%}
+  .ask-guide>summary{padding:14px 16px;font-size:17px}
+  .ask-guide-sub{display:none}
+}
+@media(forced-colors:active){.sim-label,.ask-guide>summary,.ask-guide>summary::after{border:1px solid ButtonText}}

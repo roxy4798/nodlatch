@@ -47,6 +47,10 @@ export const SHOP_CAPABILITY_POLICY = {
       quantity: { type: "integer", minimum: 1, maximum: 5, required: true },
       unitPriceCents: { type: "integer", minimum: 1, maximum: 2500 },
       custom: { type: "integer", minimum: 0, maximum: 1 },
+      // Freshness token for the live price list the visitor approved.
+      // Optional (custom items have no shop price list), strict format,
+      // rechecked after the yes and again atomically by the shop server.
+      priceVersion: { type: "string", pattern: "^pv-[a-z0-9]{4,32}$" },
       totalCents: { type: "integer", minimum: 1, maximum: 2500, required: true },
       limitCents: { type: "integer", minimum: 100, maximum: 2500, required: true }
     },
@@ -652,7 +656,24 @@ export async function fetchPublisherTrust(url, fetchImpl = fetch, confirmRedirec
 
 export function capabilityPolicy(manifest, capability) {
   const own = (object) => object && Object.hasOwn(object, capability) ? object[capability] : null;
-  return own(manifest?.capability_policies) || own(CAPABILITY_POLICY) || own(SHOP_CAPABILITY_POLICY) || null;
+  const declared = own(manifest?.capability_policies);
+  const caller = own(CAPABILITY_POLICY) || own(SHOP_CAPABILITY_POLICY);
+  if (!declared) return caller;
+  if (!caller) return declared;
+  // Provider manifest and caller ceiling both apply: limits take the
+  // stricter value, and arguments are the union of both declarations so
+  // a caller freshness field (priceVersion) is declared and pattern
+  // checked instead of leaking through undeclared or breaking consent.
+  // A future signed shop manifest should declare priceVersion itself;
+  // until that redeploy, the caller declaration keeps it fail-closed.
+  return {
+    ...declared,
+    arguments: { ...declared.arguments, ...caller.arguments },
+    maxAmount: Math.min(declared.maxAmount, caller.maxAmount),
+    maxCalls: Math.min(declared.maxCalls, caller.maxCalls),
+    windowSeconds: Math.max(declared.windowSeconds, caller.windowSeconds),
+    currency: declared.currency
+  };
 }
 export function validateCapabilityArgs(manifest, capability, args = {}) {
   if ((manifest?.denied || []).includes(capability)) return { ok: false, why: `Capability "${capability}" is on the denied list.` };
@@ -896,6 +917,15 @@ async function executeThroughGateInner(state, manifest, capability, liveResult, 
           reason,
           audit: await log(state, "unknown", reason)
         };
+      }
+      if (error?.code === "provider_rejected_nothing_placed") {
+        // The provider answered explicitly that nothing was placed (for
+        // example the shop price list changed, HTTP 409). That is a
+        // refusal, not an unknown outcome; approval is still consumed.
+        state.callTimes.push(nowMs);
+        state.amountUsed += amount;
+        if (approval.mode === "once"&&state.approval?.grant===approval.grant) state.approval = null;
+        return deny(error.message);
       }
       if (writeLike) {
         state.callTimes.push(nowMs);
