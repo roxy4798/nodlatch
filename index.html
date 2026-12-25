@@ -2,10 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://openrouter.ai/api/v1/ https://api.groq.com/openai/v1/ https://generativelanguage.googleapis.com/v1beta/openai/ https://api.cohere.ai/compatibility/v1/ https://api.z.ai/api/paas/v4/ https://api.cloudflare.com/client/v4/accounts/ https://harbor-booking-agent.vercel.app https://nodlatch-shop.vercel.app https://nodlatch.vercel.app https://agent-trust-registry.vercel.app; worker-src 'none'; frame-src 'none'; media-src 'none'; manifest-src 'self'">
-<meta name="referrer" content="no-referrer">
-
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Static-host CSP (GitHub Pages cannot set headers; middleware and
+       _headers are ignored there). On Vercel the middleware header CSP
+       also applies and intersects with this one, narrowing connect-src
+       to the exact provider prefixes plus a cookie-intent custom origin.
+       connect-src stays https: here so a user-typed custom BYOK origin
+       can work on a static host with no middleware. The anti-framing
+       directive is ignored in meta CSP, so framing defence here is the
+       frame-bust guard in app.js plus the consent tapjack lock. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https:; worker-src 'none'; frame-src 'none'; media-src 'none'; manifest-src 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
   <title>Nodlatch — Approve what your agent buys</title>
   <meta name="description" content="Nodlatch lets your agent help with everyday shopping, but nothing is ordered until you approve the exact item, total, and limit. A signed receipt records what happened.">
@@ -19,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="agent-manifest" href="./agent-manifest.json">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-      <link rel="preconnect" href="https://nodlatch-shop.vercel.app" crossorigin>
+  <link rel="preconnect" href="https://nodlatch-shop.vercel.app" crossorigin>
   <link rel="preconnect" href="https://harbor-booking-agent.vercel.app" crossorigin>
   <link rel="stylesheet" href="./clean.css?v=20261225-a11y4">
   <link rel="modulepreload" href="./app.js">

@@ -8,6 +8,28 @@ import { fetchWithRedirectConsent } from "./safe-fetch.js";
 import { UI_SNAPSHOT_KEY, parseStoredJson, safeStorage, makeUiSnapshot, validateUiSnapshot, clockSkew, expiryWarning, retryPolicy, makeReference, validReference, describeSnapshotExpiry, storageHealthLabel, reconcileGuidance, makeBoundReference, exportSnapshot, validateSnapshotExport, encodeSnapshotCode, decodeSnapshotCode, reconcileSteps, serverClockOffsetMs, compactReviewSummary, UI_SNAPSHOT_EXTENDED_TTL_MS, catalogMismatchMessage, proofReceiptBinding } from "./state-resilience.js";
 import { SITE_B_ORIGIN, SITE_B_MANIFEST_V1, SITE_B_MANIFEST_V2, SYBIL_MANIFEST, createGateState, requestCapability, approveExact, executeThroughGate, revokeNow, manifestDigest, verifyReceipt, verifyChain, presentReceipt, fetchRemoteManifest, createCheckpoint, verifyCheckpoint, fetchRevocationList, checkRevocationList, REVOCATION_LIST_URL, verifySignedManifest, verifySignedRevocationList, fetchPublisherTrust, SITE_B_PUBLISHER_PIN, SHOP_ORIGIN as PINNED_SHOP_ORIGIN, SHOP_PUBLISHER_PIN, createPortableReceipt, createRedactedReceiptSummary, verifyPortableReceipt, exportRevocationFloors, importRevocationFloors, expiryStatus, comparePin, stopMemoryReminder, rotationDryRun, recordDecision } from "./trust-gate.js";
 
+// Frame-bust guard: static hosts (GitHub Pages) cannot send
+// X-Frame-Options or frame-ancestors, so refuse to run framed at all.
+// Consent inside someone else's frame is a clickjacking surface; the
+// page must be top-level. Vercel headers already deny framing, this
+// covers hosts without header control.
+if (window.top !== window.self) {
+  document.body.innerHTML = "";
+  const notice = document.createElement("main");
+  const heading = document.createElement("h1");
+  heading.textContent = "Open Nodlatch directly";
+  const text = document.createElement("p");
+  text.textContent = "This page does not run inside another site's frame, so approval can never be clickjacked. Open it as a top-level page to continue.";
+  const link = document.createElement("a");
+  link.href = window.location.href;
+  link.target = "_top";
+  link.rel = "noopener";
+  link.textContent = "Open Nodlatch top-level";
+  notice.append(heading, text, link);
+  document.body.append(notice);
+  throw new Error("Nodlatch refuses to run framed.");
+}
+
 const state = createRegistryState();
 let network = null;
 let networkManifest = null;
