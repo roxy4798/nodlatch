@@ -1794,3 +1794,19 @@ body{font-size:16px;line-height:1.55}
 @media(forced-colors:active){
   .decision-history,.decision-history>summary::after{border:1px solid ButtonText}
 }
+
+/* Bos deny + whole-page state audit: terminal result replaces the empty
+   decision box; one verdict, one explanation, clear next action. */
+.stage:has(#shop-result[data-state="allowed"]) .panel-decision,
+.stage:has(#shop-result[data-state="denied"]) .panel-decision,
+.stage:has(#shop-result[data-state="unknown"]) .panel-decision{display:none!important}
+#shop-result[data-state="denied"] #shop-result-title,
+#shop-result[data-state="unknown"] #shop-result-title{margin:6px 0 6px;font-size:22px;line-height:1.2}
+#shop-result[data-state="denied"] #shop-result-body,
+#shop-result[data-state="unknown"] #shop-result-body{margin:0;font-size:15.5px;line-height:1.55;color:#262626;max-width:46ch}
+#shop-result[data-state="requested"] #shop-result-title{margin:6px 0 0;font-size:17px}
+#shop-result[data-state="requested"] #shop-result-body{margin:0;font-size:14.5px;color:#404040}
+.trip-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.trip-actions[hidden]{display:none!important}
+.trip-actions .button{min-height:48px}
+@media(max-width:640px){.trip-actions .button{flex:1 1 100%}}

@@ -381,7 +381,7 @@ export function initChat(deps) {
     } catch (error) {
       typing.remove(); addMessage("agent", "Nodlatch guide", error.code === "timeout"
         ? `I stopped waiting: ${error.message}. The router may still finish, and any grounded action it already ran stays in the audit trail, so I will not retry automatically. Check the audit trail before asking again.`
-        : `I could not complete that check. ${error.message}`);
+: "I could not complete that check. Your model service did not answer cleanly, so nothing was approved or sent from this chat. Try again, or use the demo above.");
     } finally {
       typing.remove();
       if (autoClearAfterCall) {

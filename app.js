@@ -728,8 +728,8 @@ gateBtn("#gate-deny").addEventListener("click", async () => {
   await recordDecision(gate, "denied", "Visitor denied the exact question. Nothing was sent.");
   gate.approval = null;
   gateBtn("#gate-approve").disabled = true; gateBtn("#gate-approve-once").disabled = true; gateBtn("#gate-execute").disabled = true;
-  setMap("denied", "You said no. Nothing was sent.");
-  setVerdict("Refused", "You denied the exact question. Nothing was sent.");
+  setMap("denied", "You said no, so Harbor was not contacted.");
+  setVerdict("Refused", "You denied the exact question. Harbor was not contacted.");
   gateRender("You said no. No approval exists, so nothing can be sent.");
   const status = gateBtn("#gate-status"); status.tabIndex = -1; status.focus({ preventScroll: true });
 });
@@ -1115,13 +1115,12 @@ function renderShopResult(result) {
     addDecision("Approved",a,"Receipt saved"); updateRuleStatus(); approvedShopArgs={...a}; markGuide("allow");
     setReceiptBadge("verified", "✓ ECDSA P-256 Verified · signed receipt");
     recordReconcile("confirmed", shopReference);
-    updateLiveReceipt("allowed", `${result.receipt.id} · ${a.quantity} × ${a.item} — ${money(a.totalCents)}`, `Approved once under your ${money(a.limitCents)} limit. Sample shop, no real money.`);
     saveUiSnapshot("allowed", { title: "✓ Approved and confirmed", body: "Sample order only. Nothing is delivered or charged." });
   } else if (result.decision === "unknown") {
     gateBtn("#order-list").hidden = true;
     setShopResult("unknown", "? Outcome unknown — not retried", result.reason);
     addDecision("Unknown",shopArgs,"Not retried");
-    updateLiveReceipt("unknown", "Outcome unknown — not retried", "Your approval was used once. Nodlatch will not send it again automatically.");
+    gateBtn("#receipt-feedback").hidden = true; gateBtn("#shop-cheat").hidden = true;
     gateBtn("#shop-receipt-line").hidden = true;
     setRetry(null);
     saveUiSnapshot("unknown", { title: "? Outcome unknown — not retried", body: result.reason });
@@ -1131,9 +1130,9 @@ function renderShopResult(result) {
   } else {
     gateBtn("#order-list").hidden = true;
     gateBtn("#shop-raise-limit").hidden = !/exceeds your limit|over your limit/i.test(result.reason);
-    setShopResult("denied", "✕ Refused — nothing was sent", result.reason.replace(/total ([0-9.]+) USD exceeds your limit of ([0-9.]+) USD/i,"total $$$1 is over your $$$2 limit"));
+    setShopResult("denied", "✕ Refused", result.reason.replace(/total ([0-9.]+) USD exceeds your limit of ([0-9.]+) USD/i,"total $$$1 is over your $$$2 limit"));
     addDecision("Refused",shopArgs,"Nothing sent"); if(/exceeds your limit|over your limit/i.test(result.reason)) markGuide("over");
-    updateLiveReceipt("denied", "Refused — nothing was sent", "This decision was recorded in your session. The sample shop order was not sent.");
+    gateBtn("#receipt-feedback").hidden = true; gateBtn("#shop-cheat").hidden = true;
     gateBtn("#shop-receipt-line").hidden = true;
     setReceiptBadge("blocked", "✕ Blocked · nothing sent");
     saveUiSnapshot("refused", { title: "✕ Refused — nothing was sent", body: result.reason });
@@ -1189,11 +1188,11 @@ gateBtn("#shop-form").addEventListener("submit", async event => {
     setVerdict("Waiting for your nod", "Nothing has been sent. Allow this exact order, or deny it and nothing happens.");
     setMap("requested", "Your agent is asking. Nothing is ordered until you allow this exact total.");
     gateRender(`Your agent wants to order ${shopArgs.quantity} × ${shopArgs.item} for ${money(shopArgs.totalCents)} under your ${money(shopArgs.limitCents)} limit (published request fetched from the shop site, code ${shopRequest.digest.slice(0, 16)}…). Nothing is sent until you allow it.`);
-    setShopResult("requested", "Your choice is needed — nothing sent yet",
-      `Corner Shop would receive one exact sample order: ${shopArgs.quantity} × ${shopArgs.item}, total ${money(shopArgs.totalCents)}, your limit ${money(shopArgs.limitCents)}. Allow it, or deny and nothing is sent.`);
+    setShopResult("requested", "○ Receipt",
+      "Your signed proof appears here after you approve or deny.");
   } catch (error) {
     setMap("denied", "Refused. The exact order could not be prepared, so nothing was sent.");
-    setShopResult("denied", "✕ Could not prepare this order — nothing sent", `${friendlyNetworkError(error)} Nothing was sent to Corner Shop.`);
+    gateBtn("#receipt-feedback").hidden = true; gateBtn("#shop-cheat").hidden = true; setReceiptBadge("blocked", "✕ Not prepared · shop not contacted"); setShopResult("denied", "✕ Could not prepare this order", friendlyNetworkError(error));
     gateBtn("#shop-actions").hidden = false;
     const policy = retryPolicy({ phase: "prepare", online: navigator.onLine });
     setRetry(() => gateBtn("#shop-form").requestSubmit(), policy.label);
@@ -1223,16 +1222,16 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
           setMap("denied", "Price list changed after your yes. Blocked; nothing sent.");
           setShopResult("denied", "✕ Blocked — price list changed after your yes", "The exact prices you approved are no longer current. Nothing was sent. Review the new exact order.");
           addDecision("Refused", shopArgs, "Price list changed after yes");
-          gate.approval = null; resetShopUI(); return;
+          gate.approval=null; gateBtn("#shop-consent").hidden=true; gateBtn("#receipt-feedback").hidden=true; gateBtn("#shop-cheat").hidden=true; gateBtn("#shop-actions").hidden=false; setReceiptBadge("blocked", "✕ Blocked · review again"); return;
         }
         if (nowPrice !== before) {
           setVerdict("Blocked", "The shop server price changed after your yes, so nothing was sent. Review the new exact order.");
           setMap("denied", "Price changed after your yes. Blocked; nothing sent.");
           setShopResult("denied", "✕ Blocked — price changed after your yes", `Approved at ${money(before)} each; shop server now says ${Number.isInteger(nowPrice) ? money(nowPrice) : "unavailable"}. Nothing was sent. Review the new exact order.`);
           addDecision("Refused", shopArgs, "Price changed after yes");
-          gate.approval = null; resetShopUI(); return;
+          gate.approval=null; gateBtn("#shop-consent").hidden=true; gateBtn("#receipt-feedback").hidden=true; gateBtn("#shop-cheat").hidden=true; gateBtn("#shop-actions").hidden=false; setReceiptBadge("blocked", "✕ Blocked · review again"); return;
         }
-      } catch { setShopResult("denied", "✕ Blocked — live price unavailable", "The latest shop server price could not be checked after your yes, so nothing was sent."); resetShopUI(); return; }
+      } catch { setShopResult("denied", "✕ Blocked — live price unavailable", "The latest shop server price could not be checked after your yes, so nothing was sent. Review the exact order again."); gate.approval=null; gateBtn("#receipt-feedback").hidden=true; gateBtn("#shop-cheat").hidden=true; gateBtn("#shop-actions").hidden=false; setReceiptBadge("blocked", "✕ Blocked · review again"); return; }
     }
     // TOCTOU: re-fetch the shop manifest at execution time and compare
     // its digest with the exact request the visitor approved. A silent
@@ -1247,13 +1246,13 @@ gateBtn("#shop-approve-once").addEventListener("click", async event => {
         setMap("denied", "Shop request changed after your yes. Blocked; nothing sent.");
         setShopResult("denied", "✕ Blocked — shop request changed after your yes", "What the shop publishes now is not what you approved. Nothing was sent. Review the new exact order.");
         addDecision("Refused", shopArgs, "Manifest changed after yes");
-        gate.approval = null; resetShopUI(); return;
+        gate.approval=null; gateBtn("#shop-consent").hidden=true; gateBtn("#receipt-feedback").hidden=true; gateBtn("#shop-cheat").hidden=true; gateBtn("#shop-actions").hidden=false; setReceiptBadge("blocked", "✕ Blocked · review again"); return;
       }
       shopManifest = freshManifest;
     } catch (error) {
       if (gate.approval === null) return;
       setShopResult("denied", "✕ Blocked — shop request could not be rechecked", "The shop's published request could not be verified again after your yes, so nothing was sent. Review the exact order again.");
-      gate.approval = null; resetShopUI(); return;
+      gate.approval=null; gateBtn("#shop-consent").hidden=true; gateBtn("#receipt-feedback").hidden=true; gateBtn("#shop-cheat").hidden=true; gateBtn("#shop-actions").hidden=false; setReceiptBadge("blocked", "✕ Blocked · review again"); return;
     }
     const provider = async () => {
       const res = await fetchWithTimeout(`${SHOP_ORIGIN}/api/shop-order`,
@@ -1303,16 +1302,19 @@ gateBtn("#shop-deny").addEventListener("click", async event => {
   await recordDecision(gate, "denied", "Visitor denied the exact sample grocery order. Nothing was sent to the shop.");
   gate.approval = null; setRetry(null);
   gateBtn("#shop-consent").hidden = true;
-  setMap("denied", "You said no. Nothing was sent.");
+  setMap("denied", "You said no, so Corner Shop was not contacted.");
   setVerdict("Refused", "You denied the exact order. The shop was not contacted.");
   gateRender("You said no. No approval exists, so nothing can be sent.");
   gateBtn("#order-list").hidden = true;
   gateBtn("#shop-receipt-line").hidden = true;
-  setShopResult("denied", "✕ Denied. Nothing was sent",
-    "Your agent did not contact Corner Shop. Change the item or limit and try again whenever you like.");
+  gateBtn("#receipt-feedback").hidden = true;
+  gateBtn("#shop-cheat").hidden = true;
+  gateBtn("#shop-raise-limit").hidden = true;
+  setReceiptBadge("blocked", "✕ Denied · shop not contacted");
+  setShopResult("denied", "✕ Denied",
+    "Recorded in this session. Change the item or limit on the left, or start over.");
   addDecision("Denied",shopArgs,"Nothing sent");
-  updateLiveReceipt("denied", "You said no — nothing was sent", "Recorded in your session just now. Corner Shop was not contacted.");
-  saveUiSnapshot("denied", { title: "✕ Denied. Nothing was sent", body: "Your agent did not contact Corner Shop." });
+  saveUiSnapshot("denied", { title: "✕ Denied", body: "Corner Shop was not contacted." });
   gateBtn("#shop-actions").hidden = false;
   revealReceiptOnMobile();
   gateBtn("#shop-result-title").focus({ preventScroll: true });
@@ -1420,7 +1422,7 @@ function restoreUiSnapshot() {
     showStateNotice(`Outcome unknown restored after refresh. It will not be retried automatically. ${reconcileGuidance(snap.reference)} ${describeSnapshotExpiry(snap)}`, "unknown", true); showReconcileWizard();
   } else {
     gateBtn("#shop-actions").hidden = false;
-    setShopResult("denied", snap.result?.title || "✕ Nothing was sent", snap.result?.body || "Nothing was sent.");
+    setShopResult("denied", snap.result?.title || "✕ Denied", snap.result?.body || "Corner Shop was not contacted.");
     setMap("denied", "Restored decision. Nothing was sent.");
     showStateNotice(`Previous decision restored for this tab session. Nothing was sent. ${describeSnapshotExpiry(snap)}`, "restore", true);
   }
@@ -1528,7 +1530,7 @@ gateBtn("#shop-cheat").addEventListener("click", async () => {
   gateRender();
 });
 gateBtn("#shop-raise-limit")?.addEventListener("click",()=>{gateBtn("#shop-limit")?.focus();});
-gateBtn("#shop-reset").addEventListener("click", () => { clearUiSnapshot(); showStateNotice(""); resetShopUI(); updateShopTotal(); });
+gateBtn("#shop-reset").addEventListener("click", () => { clearUiSnapshot(); showStateNotice(""); resetShopUI(); setMap("idle", "Nothing is sent before your exact yes."); updateShopTotal(); });
 
 gateRender();
 
