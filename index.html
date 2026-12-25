@@ -45,7 +45,7 @@
     <section id="shop-demo" class="console" aria-labelledby="console-title">
       <div class="hero">
         <div class="hero-copy">
-          <h1 id="console-title">Your agent shops.<br>You approve.</h1>
+          <h1 id="console-title"><span class="headline-line">Your agent shops.</span><span class="headline-line">You approve.</span></h1>
           <p class="console-sub">See the exact grocery order first. Nothing is bought without your yes.</p>
           <p class="start-here">Check the order. Approve once, or deny. <span>Simulation · no real money.</span> <a href="#guided-check">Prove it in four steps</a></p>
           <div class="live-demo" aria-label="Guided live attack and consent demo">
@@ -177,9 +177,12 @@
             </details>
             <details class="state-tools" id="state-tools">
               <summary>Move to another device, recover, or reconcile · optional</summary>
-              <p class="note">Only if you switch devices: export saves this tab’s order, reference and receipt as a file or copy code. It is never an approval: the other device still needs a fresh exact review, and an unknown outcome stays unknown. Keep the file private, like a receipt.</p>
-              <label class="note" for="state-move-passphrase">Optional password (passphrase): locks the exported file, code, move link and QR on this device. The other device needs the same password. It is never stored or sent. Leave empty for a plain private code; if you forget the password, the locked copy cannot be opened.</label>
+              <p class="note state-tools-intro">Context only, never your yes. Keep it private; the other device still needs a fresh exact review.</p>
+              <label class="note state-passphrase-label" for="state-move-passphrase">Optional password <span>locks the copy on this device; never stored or sent.</span></label>
               <input id="state-move-passphrase" type="password" autocomplete="off" placeholder="Optional move passphrase">
+              <p class="note" id="state-tools-status" role="status"></p>
+              <details class="state-subfold" id="state-send">
+              <summary>Send to another device</summary>
               <div class="state-tool-actions">
                 <button class="button quiet" id="state-export" type="button">Export context file</button>
                 <button class="button quiet" id="state-copy-code" type="button">Copy context code</button>
@@ -187,20 +190,27 @@
                 <button class="button quiet" id="state-share-link" type="button">Copy move link for another device</button>
                 <button class="button quiet" id="state-show-qr" type="button">Show QR for another device</button>
                 <button class="button quiet" id="state-extend-snapshot" type="button">Keep this tab context 30 minutes (opt-in)</button>
+              </div>
+              <div id="state-qr-box" hidden><p class="note"><strong>Scan on the other device.</strong> Context only, never your yes. Keep it private.</p><div id="state-qr" role="img" aria-label="QR code for moving this context to another device"></div><p class="note" id="state-qr-status" role="status"></p><div class="state-tool-actions"><button class="button quiet" id="state-qr-fallback" type="button">QR will not scan?</button><button class="button quiet" id="state-qr-copy-link" type="button">Copy move link instead</button></div><ol class="note" id="state-qr-fallback-steps" hidden></ol></div>
+              </details>
+              <details class="state-subfold" id="state-import">
+              <summary>Import from another device</summary>
+              <div class="state-tool-actions">
                 <label class="button quiet state-import-label">Import context file<input type="file" id="state-import-file" accept="application/json,.json,.txt,text/plain" class="file-input"></label>
               </div>
-              <label class="note" for="state-import-code">Or paste a context code from another device</label>
+              <label class="note" for="state-import-code">Or paste a context code or whole move link</label>
               <textarea id="state-import-code" rows="2" placeholder="NLCTX1.… / NLCTX2.… encrypted, or paste the whole move link" autocomplete="off" spellcheck="false"></textarea>
               <button class="button quiet" id="state-import-code-btn" type="button">Import context code</button>
-              <p class="note" id="state-tools-status" role="status"></p>
+              </details>
+              <details class="state-subfold" id="state-recover">
+              <summary>Recover, reconcile, or check status</summary>
+              <p class="note">iPhone or Safari? Private browsing can block storage and copy can need a tap. Export or copy before closing this tab.</p>
               <p class="note" id="state-lay-steps"></p>
               <ul class="note" id="state-lay-checklist"></ul>
               <p class="note" id="state-autosave-status" role="status"></p>
               <p class="note" id="state-clock-status" role="status"></p>
               <p class="note" id="state-storage-status" role="status"></p>
               <ol class="note" id="state-recovery-wizard"></ol>
-              <div id="state-qr-box" hidden><p class="note"><strong>Scan on the other device.</strong> This QR is made on this device only. It carries context, never your yes. Keep it private.</p><div id="state-qr" role="img" aria-label="QR code for moving this context to another device"></div><p class="note" id="state-qr-status" role="status"></p><div class="state-tool-actions"><button class="button quiet" id="state-qr-fallback" type="button">QR will not scan?</button><button class="button quiet" id="state-qr-copy-link" type="button">Copy move link instead</button></div><ol class="note" id="state-qr-fallback-steps" hidden></ol></div>
-              <p class="note">iPhone or Safari? Private browsing can block storage and copy can need a tap. Use Export, Copy code, or the move link before closing this tab. The move link carries context only, never your yes. Keep it private like the file.</p>
               <div id="reconcile-wizard" hidden>
                 <p><strong>Outcome unknown? Reconcile by reference, never resend.</strong></p>
                 <ol id="reconcile-steps"></ol>
@@ -217,6 +227,7 @@
               <button class="button quiet" id="shared-keep-session" type="button" hidden>Keep this session</button>
               <button class="button quiet" id="shared-end-session" type="button" hidden>End shared session now (clear everything on this page)</button>
               <p class="note" id="shared-idle-status" role="status"></p>
+              </details>
             </details>
             <p class="trace-line" id="shop-trace">Nothing is sent before your yes.</p>
             <div class="trip-actions" id="shop-actions" hidden>

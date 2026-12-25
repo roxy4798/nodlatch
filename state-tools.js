@@ -9,13 +9,18 @@ return checked.ok?checked.snapshot:null;
 function movePassphrase(){ return ctx.gateBtn("#state-move-passphrase")?.value||""; }
 async function codeForExport(exported){ const pass=movePassphrase(); if(!pass) return {ok:true,code:encodeSnapshotCode(exported),encrypted:false}; const enc=await encryptSnapshotCode(exported,pass); return enc.ok?{ok:true,code:enc.code,encrypted:true,message:enc.message}:{ok:false,message:enc.message||"Encryption failed on this browser. Nothing was sent; clear the passphrase to use a plain private code."}; }
 function stateToolsStatus(msg){ const el=ctx.gateBtn("#state-tools-status"); if(el) el.textContent=msg; }
+function openStateTools(reason, groupId){
+const tools=ctx.gateBtn("#state-tools"); if(!tools) return;
+tools.dataset.openReason=reason; tools.open=true;
+if(groupId){ const group=ctx.gateBtn(groupId); if(group) group.open=true; }
+}
 let lastExportedAt=0;
 async function copyText(text,okMsg){
 try{ if(!navigator.clipboard?.writeText) throw new Error("no clipboard"); await navigator.clipboard.writeText(text); stateToolsStatus(okMsg); }
 catch{ const ta=ctx.gateBtn("#state-import-code"); if(ta){ta.value=text; ta.focus(); ta.select(); try{document.execCommand("copy");}catch{}} stateToolsStatus("Copy needs a manual step on this browser. The text is selected in the box below; copy it, then paste it on the other device."); }
 }
-function renderLaySteps(phase){ const el=ctx.gateBtn("#state-lay-steps"); if(el) el.textContent="In plain words: "+layWizardSteps(phase||ctx.lastUiPhase).join(" "); const list=ctx.gateBtn("#state-lay-checklist"); if(list) list.innerHTML=ctx.shopArgs?approvalReviewChecklist(ctx.shopArgs,ctx.money).map(item=>`<li>${ctx.esc(item)}</li>`).join(""):""; const wiz=ctx.gateBtn("#state-recovery-wizard"); if(wiz) wiz.innerHTML=layRecoveryWizard(phase||ctx.lastUiPhase).map(step=>`<li>${ctx.esc(step)}</li>`).join(""); renderAutosaveClock(); }
-function renderAutosaveClock(){ const reason=ctx.sessionStore.fallbackReason||ctx.localStore.fallbackReason; const a=ctx.gateBtn("#state-autosave-status"); if(a) a.textContent=autosavePlan({phase:ctx.lastUiPhase,sharedDeviceMode:ctx.sharedDeviceMode,storageReason:reason}).message+(ctx.snapshotExtendOptIn?" Extended opt-in is on: 30 minutes in this tab.":""); const c=ctx.gateBtn("#state-clock-status"); if(c) c.textContent=clockFreshness(ctx.serverClockOffset||0,ctx.serverClockCheckedAt||0).label; const st=ctx.gateBtn("#state-storage-status"); if(st){ const plan=storageRecoveryPlan(reason); st.textContent=plan.message+" "+plan.steps.join(" "); if(navigator.storage?.estimate) navigator.storage.estimate().then(est=>{ st.textContent=storageRecoveryPlan(reason,est).message+" "+plan.steps.join(" "); }).catch(()=>{}); } const ext=ctx.gateBtn("#state-extend-snapshot"); if(ext) ext.textContent=ctx.snapshotExtendOptIn?"Tab context kept 30 minutes (opt-in on)":"Keep this tab context 30 minutes (opt-in)"; }
+function renderLaySteps(phase){ const el=ctx.gateBtn("#state-lay-steps"); if(el) el.textContent="In plain words: "+layWizardSteps(phase||ctx.lastUiPhase)[0]; const list=ctx.gateBtn("#state-lay-checklist"); if(list) list.innerHTML=ctx.shopArgs?approvalReviewChecklist(ctx.shopArgs,ctx.money).map(item=>`<li>${ctx.esc(item)}</li>`).join(""):""; const wiz=ctx.gateBtn("#state-recovery-wizard"); if(wiz) wiz.innerHTML=layRecoveryWizard(phase||ctx.lastUiPhase).map(step=>`<li>${ctx.esc(step)}</li>`).join(""); renderAutosaveClock(); }
+function renderAutosaveClock(){ const reason=ctx.sessionStore.fallbackReason||ctx.localStore.fallbackReason; const a=ctx.gateBtn("#state-autosave-status"); if(a) a.textContent=autosavePlan({phase:ctx.lastUiPhase,sharedDeviceMode:ctx.sharedDeviceMode,storageReason:reason}).message+(ctx.snapshotExtendOptIn?" Extended opt-in is on: 30 minutes in this tab.":""); const c=ctx.gateBtn("#state-clock-status"); if(c) c.textContent=clockFreshness(ctx.serverClockOffset||0,ctx.serverClockCheckedAt||0).label; const st=ctx.gateBtn("#state-storage-status"); if(st){ const plan=storageRecoveryPlan(reason); st.textContent=plan.message+(reason?" "+plan.steps[0]:""); if(navigator.storage?.estimate) navigator.storage.estimate().then(est=>{ st.textContent=storageRecoveryPlan(reason,est).message+(reason?" "+plan.steps[0]:""); }).catch(()=>{}); } const ext=ctx.gateBtn("#state-extend-snapshot"); if(ext) ext.textContent=ctx.snapshotExtendOptIn?"Tab context kept 30 minutes (opt-in on)":"Keep this tab context 30 minutes (opt-in)"; }
 function applyImportedSnapshot(snap){
 ctx.shopArgs={...snap.args}; if(validReference(snap.reference)) ctx.shopReference=snap.reference;
 ctx.restoreShopArgsToForm(snap.args); snap.guided.forEach(step=>ctx.markGuide(step)); ctx.lastUiPhase=snap.phase;
@@ -47,7 +52,7 @@ applyImportedSnapshot(checked.snapshot);
 }
 function showReconcileWizard(){
 const box=ctx.gateBtn("#reconcile-wizard"); if(!box) return;
-box.hidden=false; ctx.gateBtn("#state-tools").open=true; renderLaySteps("unknown");
+box.hidden=false; openStateTools("unknown-outcome","#state-recover"); renderLaySteps("unknown");
 ctx.gateBtn("#reconcile-steps").innerHTML=reconcileSteps(ctx.shopReference).map(step=>`<li>${ctx.esc(step)}</li>`).join("");
 }
 ctx.gateBtn("#state-export")?.addEventListener("click",async()=>{
@@ -152,7 +157,7 @@ const keep=ctx.gateBtn("#shared-keep-session"); if(keep) keep.hidden=!ctx.shared
 const idle=ctx.gateBtn("#shared-idle-status"); if(idle&&!ctx.sharedDeviceMode) idle.textContent="";
 if(!ctx.sharedDeviceMode) return;
 sharedCountdownTimer=setInterval(()=>{ if(!ctx.sharedDeviceMode){clearInterval(sharedCountdownTimer);return;} const cd=sharedIdlePlan(Date.now()-sharedIdleStartedAt); if(idle) idle.textContent=cd.label; },1000);
-sharedWarnTimer=setTimeout(()=>{ if(!ctx.sharedDeviceMode) return; const w=sharedIdleWarning(4*60*1000); if(idle) idle.textContent=w.message; ctx.gateBtn("#state-tools").open=true; ctx.showStateNotice(w.message,"storage",true); },4*60*1000);
+sharedWarnTimer=setTimeout(()=>{ if(!ctx.sharedDeviceMode) return; const w=sharedIdleWarning(4*60*1000); if(idle) idle.textContent=w.message; openStateTools("shared-session-warning","#state-recover"); ctx.showStateNotice(w.message,"storage",true); },4*60*1000);
 ctx.sharedClearTimer=setTimeout(()=>{ if(ctx.sharedDeviceMode) endSharedSession("Shared session auto-cleared after 5 minutes idle. Pattern, snapshot, approval and receipt were removed from this page."); },5*60*1000);
 }
 function endSharedSession(msg){
@@ -171,9 +176,9 @@ document.addEventListener("keydown",()=>{ if(ctx.sharedDeviceMode) armSharedAuto
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderAutosaveClock(); });
 renderLaySteps(ctx.lastUiPhase);
 const moveChecked=parseContextMoveHash(location.hash);
-if(moveChecked.ok){ history.replaceState(null,"",location.pathname+location.search); applyImportedSnapshot(moveChecked.snapshot); ctx.gateBtn("#state-tools").open=true; }
-else if(isEncryptedContextCode(location.hash)){ const code=location.hash.match(/NLCTX2\.[A-Za-z0-9_-]+/)[0]; history.replaceState(null,"",location.pathname+location.search); ctx.gateBtn("#state-tools").open=true; const box=ctx.gateBtn("#state-import-code"); if(box) box.value=code; stateToolsStatus("Encrypted context received. Type the passphrase used on the other device above, then tap Import context code. Nothing was approved, imported or sent yet."); ctx.gateBtn("#state-move-passphrase")?.focus(); }
+if(moveChecked.ok){ history.replaceState(null,"",location.pathname+location.search); applyImportedSnapshot(moveChecked.snapshot); openStateTools("move-link-import","#state-import"); }
+else if(isEncryptedContextCode(location.hash)){ const code=location.hash.match(/NLCTX2\.[A-Za-z0-9_-]+/)[0]; history.replaceState(null,"",location.pathname+location.search); openStateTools("encrypted-move-import","#state-import"); const box=ctx.gateBtn("#state-import-code"); if(box) box.value=code; stateToolsStatus("Encrypted context received. Type the passphrase used on the other device above, then tap Import context code. Nothing was approved, imported or sent yet."); ctx.gateBtn("#state-move-passphrase")?.focus(); }
 else if(location.hash.includes("move=")) stateToolsStatus("That move link could not be read. Nothing was approved, imported or sent. Ask for a fresh code or file.");
-setInterval(()=>{ renderAutosaveClock(); const snap=currentSnapshotForExport(); const r=snapshotExportReminder(snap,Date.now(),lastExportedAt); if(r.remind) { ctx.showStateNotice(r.message,"expiry",true); ctx.gateBtn("#state-tools").open=true; lastExportedAt=Date.now(); } },30000);
-return { showReconcileWizard, armSharedAutoClear, endSharedSession };
+setInterval(()=>{ renderAutosaveClock(); const snap=currentSnapshotForExport(); const r=snapshotExportReminder(snap,Date.now(),lastExportedAt); if(r.remind) { ctx.showStateNotice(r.message,"expiry",true); openStateTools("snapshot-expiry-reminder","#state-send"); lastExportedAt=Date.now(); } },30000);
+return { showReconcileWizard, armSharedAutoClear, endSharedSession, openStateTools };
 }

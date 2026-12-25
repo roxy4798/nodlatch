@@ -949,7 +949,7 @@ function storageFallbackNotice() {
   if (storedPattern.corrupt) showStateNotice("Saved local pattern was damaged, so Nodlatch ignored it and started with a clean pattern. Nothing was approved or sent.", "storage");
   else if (reason) {
     showStateNotice(`${storageHealthLabel(reason)} Export a file, copy the code, or copy the move link now under Move or recover this context, before closing this tab. Nothing was approved or sent.`, "storage", true);
-    const st = gateBtn("#state-tools"); if (st) st.open = true;
+    stateTools.openStateTools("storage-failed", "#state-send");
   }
 }
 function saveDecisionHistory(){ if(sharedDeviceMode || sharedOriginHost){ localStore.removeItem("nodlatch-pattern-v1"); sessionStore.removeItem("nodlatch-decisions"); } else if(decisionHistory.length) localStore.setItem("nodlatch-pattern-v1", JSON.stringify(decisionHistory.slice(-30))); else localStore.removeItem("nodlatch-pattern-v1"); renderDecisionHistory(); broadcastState("pattern"); }

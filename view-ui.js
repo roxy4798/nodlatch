@@ -25,7 +25,15 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
     security: "Security tests: guided proof, Harbor read-only example, attack simulations, checks and records. Developer code stays tucked away.",
     developer: "Developer: MCP, manifest, keys, code and safety limits. The guided buyer proof is tucked away."
   };
+  const closeStateTools = () => {
+    const tools = document.querySelector("#state-tools");
+    if (tools) { tools.open = false; delete tools.dataset.openReason; }
+    document.querySelectorAll(".state-subfold").forEach((fold) => { fold.open = false; });
+  };
   const setRole = (role) => {
+    // Move/recover starts closed in Buyer, Security and Developer alike.
+    // A deep link reveal below may reopen it; a role switch never does.
+    closeStateTools();
     document.body.dataset.role = role;
     document.body.dataset.focus = role === "buyer" ? "simple" : "everything";
     roleButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
@@ -58,6 +66,13 @@ export function initViewUi(fetchWithTimeout, updateShopTotal, gate) {
   document.querySelectorAll('a[href="#more"]').forEach((l) =>
     l.addEventListener("click", () => { setRole("security"); document.querySelector("#more")?.setAttribute("open", ""); }));
   addEventListener("hashchange", revealHash);
+  addEventListener("pageshow", () => {
+    // Browsers may restore an open <details> from cache/history. Default
+    // is closed again unless this URL is an explicit Move deep link.
+    if (!["#state-tools", "#state-send", "#state-import", "#state-recover", "#reconcile-wizard"].includes(location.hash)
+      && !location.hash.includes("move=") && !location.hash.includes("NLCTX2."))
+      closeStateTools();
+  });
   revealHash();
   const preview = document.querySelector("#agent-preview");
   const previewStatus = document.querySelector("#agent-preview-status");
