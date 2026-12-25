@@ -1810,3 +1810,98 @@ body{font-size:16px;line-height:1.55}
 .trip-actions[hidden]{display:none!important}
 .trip-actions .button{min-height:48px}
 @media(max-width:640px){.trip-actions .button{flex:1 1 100%}}
+
+/* Bos overflow round: no cut text or buttons at any width.
+   Root causes closed here: grid/flex children default min-width:auto,
+   nowrap pills/badges/buttons, headline nowrap at 320px, fixed-width
+   guided/chat controls, and the desktop sticky stage clipping content
+   wider than its column behind an internal scrollbar. */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video,canvas,iframe{max-width:100%}
+.hero>*,.stage>*,.panel-request,.panel-decision,.panel-evidence,
+.plain-section,.more,.ask,footer,.section,.panel,.chat,.table-wrap,
+details,summary,pre,code{max-width:100%;min-width:0}
+.hero-copy,.hero-status,.stage,.panel-head>*,.section-head>*,
+.guided-steps li>*,.preset,.catalog-item,.site-row>*,.how-steps li,
+.split>*,.gate-sites>*,.bench-grid>*,.registry-layout>*,.settings-grid>*,
+.byok-custom-grid>*,.agent-cards>*,.ledger-cols>*,.custom-fields>*,
+.rule-fields>*,.trip-fields>*,.order-summary>*,.material-diff>div>*,
+#activity li>*,dl div>*{min-width:0}
+.button,.nav-cta,button{max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center}
+input,select,textarea{max-width:100%;min-width:0}
+summary{overflow-wrap:anywhere}
+summary>*{min-width:0}
+.map-status,.example-badge,.receipt-badge,.hydration-status,.demo-pill,
+.sim-label,.shopping-story span,.latch-note{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hero-product{flex-wrap:wrap}
+.hero-status{flex:1 1 0}
+.topbar{min-width:0}
+.topbar nav{min-width:0;overflow-x:auto;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.brand{min-width:0}
+.preset-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.order-summary{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.consent-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.consent-choices .button{flex:1 1 140px}
+.trip-fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.custom-fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.rule-fields,.settings-grid,.byok-custom-grid,.agent-cards,.ledger-cols,
+.split,.bench-grid,.registry-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gate-sites{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.how-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+dl div{grid-template-columns:minmax(0,132px) minmax(0,1fr)}
+#activity li{grid-template-columns:minmax(0,96px) minmax(0,1fr)}
+.guided-steps li{grid-template-columns:36px minmax(0,1fr) minmax(0,176px)}
+.guided-steps button{width:min(176px,100%)}
+#chat-send{width:min(118px,100%)}
+.table-wrap{overflow-x:auto;overflow-y:hidden}
+pre{overflow-x:auto}
+.stage{overflow-x:clip}
+@media(min-width:1024px){
+  .stage{overflow-x:clip;overflow-y:auto;scrollbar-gutter:stable}
+}
+@media(max-width:900px){
+  .gate-sites,.bench-grid,.registry-layout,.split,.settings-grid,
+  .how-steps,.ledger-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .guided-steps li{grid-template-columns:32px minmax(0,1fr)}
+  .guided-steps button{grid-column:2;width:100%}
+}
+@media(max-width:640px){
+  .hero-copy h1{font-size:clamp(28px,9vw,44px)}
+  .preset-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .custom-fields,.rule-fields,.settings-grid,.byok-custom-grid,
+  .agent-cards{grid-template-columns:minmax(0,1fr)}
+  .consent-actions{grid-template-columns:minmax(0,1fr)}
+  .stage:has(#shop-consent:not([hidden])) .consent-actions{
+    left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+    max-width:calc(100vw - 24px)}
+  .samples{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dl div{grid-template-columns:minmax(0,108px) minmax(0,1fr)}
+  #activity li{grid-template-columns:minmax(0,76px) minmax(0,1fr)}
+  .hero-product{gap:14px}
+  .map-status{font-size:21px;padding:7px 12px}
+}
+@media(max-width:480px){
+  .order-summary{grid-template-columns:minmax(0,1fr)}
+  .agent-links{grid-template-columns:minmax(0,1fr)}
+  dl div{grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:10px}
+}
+@media(max-width:420px){
+  .topbar{padding-inline:12px}
+  .samples{grid-template-columns:minmax(0,1fr)}
+  .guided-steps li{grid-template-columns:30px minmax(0,1fr);padding:14px}
+  .state-tool-actions,.receipt-actions,.settings-actions{grid-template-columns:minmax(0,1fr)}
+  .latch-stage,.hero-latch{width:56px;height:56px}
+  .hero-product{padding:16px}
+  .panel-decision,.panel-evidence,.panel-request{padding-inline:14px}
+}
+@media(max-width:360px){
+  .preset-row{grid-template-columns:minmax(0,1fr)}
+  .catalog-grid{grid-template-columns:minmax(0,1fr)}
+  .consent-choices .button{flex-basis:100%}
+}
