@@ -1905,3 +1905,19 @@ pre{overflow-x:auto}
   .catalog-grid{grid-template-columns:minmax(0,1fr)}
   .consent-choices .button{flex-basis:100%}
 }
+
+/* 2026-12-26: no clipped layout on narrow screens */
+html,body{overflow-x:clip;max-width:100%}
+main,section,header,footer,.wrap,.hero,.stage{max-width:100%}
+h1,h2,h3,p,li,summary,button,a{overflow-wrap:break-word}
+@media(max-width:480px){
+  .topbar{gap:8px;padding-inline:12px}
+  .topbar nav{max-width:none;flex:1 1 auto;justify-content:flex-end;gap:0;overflow-x:visible}
+  .topbar nav a{font-size:12.5px;padding-inline:5px;white-space:nowrap}
+  .brand{gap:6px;flex:none}
+  .seal{width:28px;height:28px}
+}
+@media(max-width:360px){
+  .topbar nav a{font-size:11.5px;padding-inline:4px}
+  .brand-name{display:none}
+}
